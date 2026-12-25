@@ -1,0 +1,380 @@
+import { AppError } from '@/core/errors';
+import type { Finding } from '@/core/finding';
+import type { Analysis, AnalysisMethod, Part } from '@/core/investigation';
+import type { ColumnKind } from '@/core/project';
+import { findColumn, type Column, type Dataset } from '@/data/column';
+import { methods } from '@/stats/methods';
+import { quantile } from '@/stats/describe';
+import { moments } from '@/stats/moments';
+import { inflation, regress, unevenSpread, type Coefficient } from '@/stats/regression';
+import * as tests from '@/stats/tests';
+import { crossTable, missingness, pick, splitBy, toVariable, type Grouping, type Measure, type Variable } from './variables';
+
+export interface AnalysisResult {
+  finding: Finding;
+  /** Figures behind the result, such as each group's size and average. */
+  table: { columns: string[]; rows: (string | number | null)[][] };
+  /** What the result means, in plain words. */
+  interpretation: string;
+  /** Checks of the assumptions that can be made from the data. */
+  checks: { label: string; detail: string; status: 'met' | 'doubtful' }[];
+  regression?: { coefficients: Coefficient[]; fitted: number[]; residuals: number[]; quantiles: [number, number][] };
+}
+
+type Need = 'number' | 'category' | 'any';
+/** What each method accepts. "count" is how many other columns it takes. */
+export const methodNeeds: Record<AnalysisMethod, { group: string; outcome: Need; other: Need; count: [number, number]; reference?: string }> = {
+  'welch-t': { group: 'Compare groups', outcome: 'number', other: 'category', count: [1, 1] },
+  'mann-whitney': { group: 'Compare groups', outcome: 'number', other: 'category', count: [1, 1] },
+  'welch-anova': { group: 'Compare groups', outcome: 'number', other: 'category', count: [1, 1] },
+  anova: { group: 'Compare groups', outcome: 'number', other: 'category', count: [1, 1] },
+  'kruskal-wallis': { group: 'Compare groups', outcome: 'number', other: 'category', count: [1, 1] },
+  'brown-forsythe': { group: 'Compare groups', outcome: 'number', other: 'category', count: [1, 1] },
+  'paired-t': { group: 'Compare two measurements of the same rows', outcome: 'number', other: 'number', count: [1, 1] },
+  wilcoxon: { group: 'Compare two measurements of the same rows', outcome: 'number', other: 'number', count: [1, 1] },
+  pearson: { group: 'Relate two numbers', outcome: 'number', other: 'number', count: [1, 1] },
+  spearman: { group: 'Relate two numbers', outcome: 'number', other: 'number', count: [1, 1] },
+  kendall: { group: 'Relate two numbers', outcome: 'number', other: 'number', count: [1, 1] },
+  'chi-square': { group: 'Relate two categories', outcome: 'category', other: 'category', count: [1, 1] },
+  'fisher-exact': { group: 'Relate two categories', outcome: 'category', other: 'category', count: [1, 1] },
+  'two-proportions': { group: 'Relate two categories', outcome: 'category', other: 'category', count: [1, 1] },
+  'one-sample-t': { group: 'Check one column', outcome: 'number', other: 'any', count: [0, 0], reference: 'Reference value' },
+  'one-proportion': { group: 'Check one column', outcome: 'category', other: 'any', count: [0, 0], reference: 'Reference share (0 to 1)' },
+  normality: { group: 'Check one column', outcome: 'number', other: 'any', count: [0, 0] },
+  regression: { group: 'Explain a number with several columns', outcome: 'number', other: 'any', count: [1, 20] },
+};
+export const fits = (need: Need, kind: ColumnKind) => need === 'any' ? kind !== 'text' : need === 'number' ? kind === 'number' : kind === 'category' || kind === 'boolean';
+
+/** Suitable methods for a question about two columns, the safest default first. */
+export function recommendMethods(outcome: ColumnKind, other: ColumnKind | null, groups: number): { method: AnalysisMethod; reason: string }[] {
+  const number = outcome === 'number';
+  if (other === null) return number ? [{ method: 'one-sample-t', reason: 'Compares the average with a value you choose.' }] : [{ method: 'one-proportion', reason: 'Compares a share with a value you choose.' }];
+  if (number && other === 'number') {
+    return [
+      { method: 'spearman', reason: 'Works for any steady rise or fall, and extreme values do not dominate.' },
+      { method: 'pearson', reason: 'Choose this if a straight line is what matters.' },
+      { method: 'regression', reason: 'Gives the size of the change, and can hold other columns constant.' },
+    ];
+  }
+  if (number && fits('category', other)) {
+    return groups === 2
+      ? [
+          { method: 'welch-t', reason: 'Compares averages without assuming equal spread.' },
+          { method: 'mann-whitney', reason: 'Safer for small groups with extreme values.' },
+        ]
+      : [
+          { method: 'welch-anova', reason: 'Compares several averages without assuming equal spread.' },
+          { method: 'kruskal-wallis', reason: 'Safer for small groups with extreme values.' },
+        ];
+  }
+  if (fits('category', outcome) && fits('category', other)) return [{ method: 'chi-square', reason: 'Tests whether two categories are related.' }, { method: 'fisher-exact', reason: 'Exact, for two yes/no columns with few rows.' }];
+  if (fits('category', outcome) && other === 'number') return recommendMethods('number', outcome, groups);
+  return [];
+}
+
+const invalid = (message: string) => new AppError('invalid-input', message);
+const round = (v: number) => Number(v.toPrecision(5));
+
+export function analyse(data: Dataset, request: Analysis, version: string, part: Part = null): AnalysisResult {
+  const need = methodNeeds[request.method];
+  const info = methods[request.method];
+  if (request.others.length < need.count[0] || request.others.length > need.count[1]) throw invalid(`${info.name} needs ${need.count[0] === 0 ? 'one column' : need.count[1] === 1 ? 'two columns' : 'at least one predictor'}.`);
+  if (request.others.includes(request.outcome)) throw invalid('Choose different columns.');
+  const outcomeColumn = findColumn(data, request.outcome);
+  const others = request.others.map((name) => findColumn(data, name));
+  const kind = (column: Column) => (column.name === request.gaps ? 'boolean' : column.kind);
+  if (!fits(need.outcome, kind(outcomeColumn))) throw invalid(`${info.name} needs a ${need.outcome} column as the outcome, and "${request.outcome}" is not one.`);
+  for (const column of others) if (!fits(need.other, kind(column))) throw invalid(`${info.name} cannot use "${column.name}", because it holds ${column.kind === 'text' ? 'free text' : `${column.kind}s`}.`);
+  const variables = [outcomeColumn, ...others].map((column): Variable => (column.name === request.gaps ? missingness(column) : toVariable(column)));
+  const outcome = variables[0]!;
+  const rows = Uint32Array.from({ length: data.rowCount }, (_, i) => i).filter((row) => variables.every((v) => v.ok[row] === 1));
+
+  const context: Context = { request, rows, outcome, others: variables.slice(1) };
+  const body = request.method === 'regression' ? regression(context) : simple(context);
+  const { result } = body;
+  const checks = body.checks;
+  const finding: Finding = {
+    id: `${request.method}:${request.outcome}:${request.others.join(',')}`,
+    kind: 'inference',
+    type: request.method,
+    title: body.title,
+    variables: [request.outcome, ...request.others],
+    method: { id: request.method, version: '1', parameters: { ...request } },
+    evidence: body.evidence,
+    effect: result.effect,
+    test: { statistic: result.statistic, ...(result.df ? { df: result.df } : {}), p: result.p },
+    scope: { rowsUsed: rows.length, rowsTotal: data.rowCount, excludedMissing: data.rowCount - rows.length, ...(part ? { part: part.use } : {}) },
+    importance: 0.5,
+    assumptions: [...info.assumptions.map((statement) => ({ statement, status: 'not-checked' as const })), ...checks.map((c) => ({ statement: `${c.label}. ${c.detail}`, status: c.status }))],
+    limitations: [
+      ...info.limitations,
+      ...result.warnings,
+      ...(part ? [] : ['If exploring this same data suggested the question, the p-value is too optimistic. Hold back rows before exploring to test ideas fairly.']),
+    ],
+    nextActions: [],
+    datasetVersion: version,
+  };
+  return { finding, table: body.table, interpretation: body.interpretation, checks, ...(body.regression ? { regression: body.regression } : {}) };
+}
+
+interface Context {
+  request: Analysis;
+  rows: Uint32Array;
+  outcome: Variable;
+  others: Variable[];
+}
+interface Body {
+  title: string;
+  evidence: Finding['evidence'];
+  result: { effect: tests.TestResult['effect']; statistic: number; df?: number[]; p: number; warnings: string[] };
+  table: AnalysisResult['table'];
+  interpretation: string;
+  checks: AnalysisResult['checks'];
+  regression?: AnalysisResult['regression'];
+}
+
+const spread = (values: Float64Array) => {
+  const sorted = Float64Array.from(values).sort();
+  const { mean, variance } = moments(sorted);
+  return [sorted.length, round(mean), round(Math.sqrt(variance)), round(quantile(sorted, 0.5))];
+};
+const strong = (p: number) => p < 0.05;
+const doubt = 'The data does not show this clearly. That is not proof that there is no difference: the sample may be too small.';
+
+function simple({ request, rows, outcome, others }: Context): Body {
+  const { method, confidence, reference } = request;
+  const { group: _g, count: _c, ...need } = methodNeeds[method];
+  void _g;
+  void _c;
+  const other = others[0];
+  const named = (column: string) => (column === request.gaps ? `gaps in ${column}` : column);
+  const name = named(request.outcome);
+  const by = other ? named(other.column) : '';
+  const none = () => invalid('There is not enough data for this test, or the values do not vary.');
+  const wrap = (r: tests.TestResult | null): Body['result'] & { raw: tests.TestResult } => {
+    if (!r) throw none();
+    return { effect: r.effect, statistic: r.statistic.value, ...(r.df ? { df: r.df } : {}), p: r.p, warnings: r.warnings, raw: r };
+  };
+  const estimate = (r: tests.TestResult): Finding['evidence'] =>
+    r.estimate
+      ? [
+          { label: r.estimate.name, value: round(r.estimate.value) },
+          ...(r.estimate.interval ? [{ label: `${Math.round(100 * confidence)}% confidence interval`, value: `${round(r.estimate.interval[0])} to ${round(r.estimate.interval[1])}` }] : []),
+        ]
+      : [];
+
+  if (need.outcome === 'number' && need.other === 'any') {
+    const x = pick((outcome as Measure).values, rows);
+    const r = wrap(method === 'normality' ? tests.normality(x) : tests.oneSampleT(x, reference, confidence));
+    const table = { columns: ['Column', 'Rows', 'Mean', 'Standard deviation', 'Median'], rows: [[name, ...spread(x)]] };
+    if (method === 'normality') {
+      return { title: `Shape of ${name}`, evidence: [{ label: 'Skewness', value: round(r.effect.value) }], result: r, table, checks: [], interpretation: strong(r.p) ? `${name} does not follow a normal distribution. Many methods still work well with large samples, so look at the chart before changing anything.` : `There is no clear sign that ${name} departs from a normal distribution.` };
+    }
+    return { title: `Average ${name} compared with ${reference}`, evidence: [...estimate(r.raw), ...medianInterval(x, confidence)], result: r, table, checks: skewCheck([{ label: name, values: x }]), interpretation: strong(r.p) ? `The average of ${name} is ${r.effect.value > 0 ? 'above' : 'below'} ${reference}.` : `${doubt}` };
+  }
+
+  if (need.outcome === 'number' && need.other === 'number') {
+    const [x, y] = [pick((other as Measure).values, rows), pick((outcome as Measure).values, rows)];
+    const table = { columns: ['Column', 'Rows', 'Mean', 'Standard deviation', 'Median'], rows: [[name, ...spread(y)], [by, ...spread(x)]] };
+    if (method === 'paired-t' || method === 'wilcoxon') {
+      const r = wrap(method === 'paired-t' ? tests.pairedT(y, x, confidence) : tests.wilcoxonSignedRank(y, x, confidence));
+      const higher = r.effect.value > 0;
+      return { title: `${name} compared with ${by}, row by row`, evidence: [...estimate(r.raw), { label: r.effect.name, value: round(r.effect.value) }], result: r, table, checks: skewCheck([{ label: 'the differences', values: y.map((v, i) => v - x[i]!) }]), interpretation: strong(r.p) ? `${name} tends to be ${higher ? 'higher' : 'lower'} than ${by} in the same row.` : doubt };
+    }
+    const r = wrap(method === 'pearson' ? tests.pearson(x, y, confidence) : method === 'spearman' ? tests.spearman(x, y, confidence) : tests.kendall(x, y, confidence));
+    const [pearson, spearman] = [tests.pearson(x, y)?.effect.value ?? 0, tests.spearman(x, y)?.effect.value ?? 0];
+    const gap = Math.abs(pearson - spearman) > 0.15;
+    return {
+      title: `${name} and ${by}`,
+      evidence: [{ label: r.effect.name, value: round(r.effect.value) }],
+      result: r,
+      table,
+      checks: [{ label: 'Straight line or steady change', detail: gap ? 'Pearson and Spearman disagree, which points to a curve or to extreme values. Look at the chart.' : 'Pearson and Spearman agree, so a curve or extreme values do not drive the result.', status: gap ? 'doubtful' : 'met' }],
+      interpretation: strong(r.p) ? `${name} tends to ${r.effect.value > 0 ? 'rise' : 'fall'} as ${by} rises. The relationship is ${size(Math.abs(r.effect.value))}.` : doubt,
+    };
+  }
+
+  if (need.outcome === 'number') {
+    const groups = splitBy(outcome as Measure, other as Grouping, rows).sort((a, b) => b.values.length - a.values.length || (a.label < b.label ? -1 : 1));
+    const two = method === 'welch-t' || method === 'mann-whitney';
+    if (groups.length < 2) throw invalid(`"${by}" has only one group in the rows used.`);
+    if (two && groups.length !== 2) throw invalid(`This test compares two groups, and "${by}" has ${groups.length}. Use Welch's ANOVA or Kruskal-Wallis.`);
+    if (!two && groups.some((g) => g.values.length < 2) && method !== 'kruskal-wallis') throw invalid(`The group "${groups.find((g) => g.values.length < 2)!.label}" has only one row. Merge small groups first, or use Kruskal-Wallis.`);
+    const lists = groups.map((g) => g.values);
+    const [a, b] = lists as [Float64Array, Float64Array];
+    const r = wrap(
+      method === 'welch-t' ? tests.welchT(a, b, confidence)
+        : method === 'mann-whitney' ? tests.mannWhitney(a, b, confidence)
+          : method === 'anova' ? tests.anova(lists, confidence)
+            : method === 'welch-anova' ? tests.welchAnova(lists, confidence)
+              : method === 'brown-forsythe' ? tests.brownForsythe(lists) : tests.kruskalWallis(lists, confidence),
+    );
+    const bySize = [...groups].sort((p, q) => moments(q.values).mean - moments(p.values).mean);
+    const equal = method === 'anova' ? tests.brownForsythe(lists) : null;
+    const spreadMeans = method === 'brown-forsythe';
+    return {
+      title: `${spreadMeans ? 'Spread of ' : ''}${name} by ${by}`,
+      evidence: two ? [...estimate(r.raw), { label: r.effect.name, value: round(r.effect.value) }] : [{ label: r.effect.name, value: round(r.effect.value) }],
+      result: r,
+      table: { columns: [by, 'Rows', 'Mean', 'Standard deviation', 'Median'], rows: groups.map((g) => [g.label, ...spread(g.values)]) },
+      checks: [
+        ...(method === 'mann-whitney' || method === 'kruskal-wallis' ? [] : skewCheck(groups)),
+        ...(equal ? [{ label: 'Similar spread in all groups', detail: strong(equal.p) ? "The groups differ in spread. Welch's ANOVA does not need equal spread." : 'No clear difference in spread was found.', status: strong(equal.p) ? ('doubtful' as const) : ('met' as const) }] : []),
+      ],
+      interpretation: !strong(r.p) ? doubt
+        : spreadMeans ? `The groups of ${by} differ in how spread out ${name} is.`
+          : two ? `${name} tends to be ${r.effect.value > 0 ? 'higher' : 'lower'} for ${groups[0]!.label} than for ${groups[1]!.label}.`
+            : `${name} is not the same in all groups. ${bySize[0]!.label} has the highest average and ${bySize.at(-1)!.label} the lowest. This test does not say which pairs differ.`,
+    };
+  }
+
+  const y = outcome as Grouping;
+  if (method === 'one-proportion') {
+    const labels = [...new Set(Array.from(rows, (row) => y.labels[y.codes[row]!]!))];
+    const success = request.success ?? labels[0]!;
+    if (!labels.includes(success)) throw invalid(`"${success}" does not occur in ${name}.`);
+    if (!(reference > 0 && reference < 1)) throw invalid('Enter a reference share between 0 and 1, such as 0.5.');
+    const hits = rows.filter((row) => y.labels[y.codes[row]!] === success).length;
+    const r = wrap(tests.oneProportion(hits, rows.length, reference, confidence));
+    return { title: `Share of "${success}" in ${name} compared with ${reference}`, evidence: estimate(r.raw), result: r, checks: [], table: { columns: [name, 'Rows', 'Share'], rows: [[success, hits, round(hits / rows.length)], ['all others', rows.length - hits, round(1 - hits / rows.length)]] }, interpretation: strong(r.p) ? `The share of "${success}" is ${hits / rows.length > reference ? 'above' : 'below'} ${reference}.` : doubt };
+  }
+  const table = crossTable(other as Grouping, y, rows);
+  if (table.a.length < 2 || table.b.length < 2) throw invalid('Both columns need at least two different values in the rows used.');
+  const square = table.a.length === 2 && table.b.length === 2;
+  if (method !== 'chi-square' && !square) throw invalid(`${methods[method].name} needs two columns with exactly two values each. Use the chi-square test.`);
+  const [[a, b], [c, d]] = table.counts as [[number, number], [number, number]];
+  const r = wrap(method === 'chi-square' ? tests.chiSquare(table.counts, confidence) : method === 'fisher-exact' ? tests.fisherExact([[a, b], [c, d]], confidence) : tests.twoProportions(a, a + b, c, c + d, confidence));
+  const totals = table.counts.map((row) => row.reduce((s, n) => s + n, 0));
+  const grand = totals.reduce((s, n) => s + n, 0);
+  const smallest = Math.min(...totals.flatMap((t) => table.b.map((_, j) => (t * table.counts.reduce((s, row) => s + row[j]!, 0)) / grand)));
+  return {
+    title: `${name} and ${by}`,
+    evidence: [...estimate(r.raw), { label: r.effect.name, value: round(r.effect.value) }],
+    result: r,
+    table: { columns: [`${by} \\ ${name}`, ...table.b.map((v) => `${v} (share)`), 'Rows'], rows: table.counts.map((row, i) => [table.a[i]!, ...row.map((n) => round(n / totals[i]!)), totals[i]!]) },
+    checks: method === 'fisher-exact' ? [] : [{ label: 'At least 5 rows expected in each combination', detail: `The smallest expected count is ${round(smallest)}.`, status: smallest < 5 ? 'doubtful' : 'met' }],
+    interpretation: strong(r.p) ? `The mix of ${name} is not the same in every group of ${by}. The table shows the shares.` : doubt,
+  };
+}
+
+/** Resamples the rows 2,000 times. Only for moderate sizes, where it takes well under a second. */
+function medianInterval(x: Float64Array, confidence: number): Finding['evidence'] {
+  if (x.length > 5000) return [];
+  const interval = tests.bootstrapInterval(x, (sample) => quantile(Float64Array.from(sample).sort(), 0.5), { seed: 1, confidence });
+  return interval ? [{ label: `${Math.round(100 * confidence)}% bootstrap interval of the median`, value: `${round(interval[0])} to ${round(interval[1])}` }] : [];
+}
+
+const size = (r: number) => (r < 0.3 ? 'weak' : r < 0.6 ? 'moderate' : 'strong');
+
+/** With about 30 rows or more, averages are reliable unless the shape is very lopsided. */
+function skewCheck(groups: { label: string; values: Float64Array }[]): AnalysisResult['checks'] {
+  const small = groups.find((g) => {
+    const { mean, variance } = moments(g.values);
+    const skew = g.values.reduce((s, v) => s + ((v - mean) / Math.sqrt(variance)) ** 3, 0) / g.values.length;
+    return Math.abs(skew) > Math.max(1, Math.sqrt(g.values.length) / 5);
+  });
+  return [{ label: 'Averages are a fair summary', detail: small ? `${small.label} is lopsided for its number of rows. A rank-based test is safer.` : 'No group is too lopsided for its number of rows.', status: small ? 'doubtful' : 'met' }];
+}
+
+/** One term for a number, and one per label except the most common for a category. */
+export function designTerms(v: Variable, rows: Uint32Array, curved = false): { name: string; values: Float64Array }[] {
+  if (v.group === 'category') {
+    const counts = v.labels.map(() => 0);
+    for (const row of rows) counts[v.codes[row]!]!++;
+    const used = counts.flatMap((n, code) => (n > 0 ? [code] : [])).sort((a, b) => counts[b]! - counts[a]!);
+    if (used.length > 20) throw invalid(`"${v.column}" has ${used.length} labels. The limit is 20.`);
+    return used.slice(1).map((code) => ({ name: `${v.column} = ${v.labels[code]} (compared with ${v.labels[used[0]!]})`, values: Float64Array.from(rows, (row) => (v.codes[row] === code ? 1 : 0)) }));
+  }
+  const values = pick(v.values, rows);
+  if (v.group === 'date') return [{ name: `${v.column}, per day`, values: values.map((ms) => ms / 86_400_000) }];
+  if (!curved) return [{ name: v.column, values }];
+  const { mean } = moments(values);
+  return [{ name: v.column, values }, { name: `${v.column}, curved part`, values: values.map((x) => (x - mean) ** 2) }];
+}
+
+function regression({ request, rows, outcome, others }: Context): Body {
+  const y = pick((outcome as Measure).values, rows);
+  const terms = others.flatMap((v) => designTerms(v, rows, request.curved));
+  if (terms.length === 0) throw invalid('The predictors do not vary in the rows used.');
+  const fit = regress(terms, y, request.confidence);
+  const vif = inflation(terms);
+  const uneven = unevenSpread(terms, fit.residuals);
+  const influential = fit.cooks.filter((c) => c > 1).length;
+  const worst = vif.indexOf(Math.max(...vif));
+  const clear = fit.coefficients.slice(1).filter((c) => strong(c.p));
+  const order = Array.from(fit.residuals).sort((a, b) => a - b);
+  const step = Math.max(1, Math.ceil(order.length / 2000));
+  return {
+    title: `${request.outcome} explained by ${request.others.join(', ')}`,
+    evidence: [
+      { label: 'Share of variation explained (R²)', value: round(fit.rSquared) },
+      { label: 'Adjusted for the number of terms', value: round(fit.adjusted) },
+      { label: 'Typical error', value: round(fit.sigma) },
+    ],
+    result: { effect: { name: 'R²', value: fit.rSquared }, statistic: fit.f, df: [...fit.df], p: fit.p, warnings: rows.length < 10 * terms.length ? ['There are fewer than 10 rows per term, so the model may fit noise.'] : [] },
+    table: {
+      columns: ['Term', 'Change in outcome per unit', 'Low', 'High', 'p-value', 'Overlap (VIF)'],
+      rows: fit.coefficients.map((c, i) => [c.name, round(c.value), round(c.interval[0]), round(c.interval[1]), round(c.p), i === 0 || !Number.isFinite(vif[i - 1]!) ? null : round(vif[i - 1]!)]),
+    },
+    checks: [
+      { label: 'Predictors do not repeat each other', detail: vif[worst]! > 5 ? `${terms[worst]!.name} overlaps strongly with the others (VIF ${round(vif[worst]!)}), so their separate effects are uncertain.` : `The highest overlap (VIF) is ${round(vif[worst]!)}. Below 5 is usually fine.`, status: vif[worst]! > 5 ? 'doubtful' : 'met' },
+      { label: 'Errors have a similar spread everywhere', detail: strong(uneven.p) ? 'The spread changes with the predictors (Breusch-Pagan test), so intervals may be too narrow or too wide.' : 'No clear change in spread was found (Breusch-Pagan test).', status: strong(uneven.p) ? 'doubtful' : 'met' },
+      { label: 'No single row dominates', detail: influential ? `${influential} ${influential === 1 ? 'row has' : 'rows have'} a strong influence (Cook's distance above 1). Check them.` : "No row has a Cook's distance above 1.", status: influential ? 'doubtful' : 'met' },
+    ],
+    interpretation: `The model explains ${(100 * fit.rSquared).toFixed(0)}% of the variation in ${request.outcome}. ${clear.length ? `With the other terms held constant, ${clear.slice(0, 3).map((c) => `${c.name} goes with a ${c.value > 0 ? 'higher' : 'lower'} ${request.outcome}`).join('; ')}.` : 'No single term has a clear effect.'}`,
+    regression: {
+      coefficients: fit.coefficients,
+      fitted: Array.from(fit.fitted),
+      residuals: Array.from(fit.residuals),
+      quantiles: order.flatMap((r, i): [number, number][] => (i % step === 0 ? [[normalQuantile((i + 0.5) / order.length), r / fit.sigma]] : [])),
+    },
+  };
+}
+
+/** Acklam's approximation, accurate to about 1e-9, which is ample for a chart. */
+export function normalQuantile(p: number): number {
+  const a = [-39.69683028665376, 220.9460984245205, -275.9285104469687, 138.357751867269, -30.66479806614716, 2.506628277459239];
+  const b = [-54.47609879822406, 161.5858368580409, -155.6989798598866, 66.80131188771972, -13.28068155288572];
+  const c = [-0.007784894002430293, -0.3223964580411365, -2.400758277161838, -2.549732539343734, 4.374664141464968, 2.938163982698783];
+  const d = [0.007784695709041462, 0.3224671290700398, 2.445134137142996, 3.754408661907416];
+  const poly = (k: number[], x: number) => k.reduce((s, v) => s * x + v, 0);
+  if (p < 0.02425) return poly(c, Math.sqrt(-2 * Math.log(p))) / (poly(d, Math.sqrt(-2 * Math.log(p))) * Math.sqrt(-2 * Math.log(p)) + 1);
+  if (p > 1 - 0.02425) return -normalQuantile(1 - p);
+  const q = p - 0.5;
+  return (poly(a, q * q) * q) / (poly(b, q * q) * q * q + 1);
+}
+
+export interface Alternative {
+  column: string;
+  /** Strength of the link on a 0 to 1 scale, alone and with this column held constant. */
+  before: number;
+  after: number;
+  rows: number;
+  reversed: boolean;
+}
+
+/** For each other column: what is left of a relationship once that column is held constant. */
+export function alternatives(data: Dataset, outcomeName: string, factorName: string, candidates: string[]): Alternative[] {
+  const outcome = toVariable(findColumn(data, outcomeName));
+  const factor = toVariable(findColumn(data, factorName));
+  if (outcome.group === 'category' && new Set(Array.from(outcome.codes).filter((_, i) => outcome.ok[i] === 1)).size !== 2) {
+    throw invalid(`This check needs a number or a yes/no column as the outcome. "${outcomeName}" has more than two labels.`);
+  }
+  return candidates.flatMap((name): Alternative[] => {
+    const control = toVariable(findColumn(data, name));
+    const rows = Uint32Array.from({ length: data.rowCount }, (_, i) => i).filter((row) => outcome.ok[row] === 1 && factor.ok[row] === 1 && control.ok[row] === 1);
+    try {
+      const y = outcome.group === 'category' ? designTerms(outcome, rows)[0]!.values : pick(outcome.values, rows);
+      const x = designTerms(factor, rows);
+      const z = designTerms(control, rows);
+      const alone = regress(x, y);
+      const base = regress(z, y);
+      const both = regress([...x, ...z], y);
+      const partial = Math.max(0, (both.rSquared - base.rSquared) / (1 - base.rSquared));
+      const reversed = x.length === 1 && alone.coefficients[1]!.value * both.coefficients[1]!.value < 0 && both.coefficients[1]!.p < 0.05;
+      return [{ column: name, before: Math.sqrt(alone.rSquared), after: Math.sqrt(partial), rows: rows.length, reversed }];
+    } catch {
+      return []; // the column repeats the factor or does not vary, so it cannot be held constant
+    }
+  }).sort((a, b) => Number(b.reversed) - Number(a.reversed) || a.after - a.before - (b.after - b.before));
+}

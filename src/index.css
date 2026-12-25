@@ -1,0 +1,257 @@
+@import 'tailwindcss';
+@import '@fontsource/ibm-plex-sans/latin-400.css';
+@import '@fontsource/ibm-plex-sans/latin-500.css';
+@import '@fontsource/ibm-plex-sans/latin-600.css';
+@import '@fontsource/ibm-plex-mono/latin-400.css';
+@import '@fontsource-variable/bricolage-grotesque/wght.css';
+
+/* The interface is graphite. Colour belongs to the data, and to warnings about it. */
+:root {
+  interpolate-size: allow-keywords;
+  color-scheme: dark;
+  --canvas: #0e1012;
+  --surface: #16191c;
+  --raised: #20252a;
+  --line: #2e343a;
+  --ink: #eef1f2;
+  --muted: #a4adb5;
+  --action: #eef1f2;
+  --action-ink: #0e1012;
+  --data: #5aa9ff;
+  --good: #4cc38a;
+  --warn: #f0b429;
+  --bad: #ff7b7b;
+  --lift: 0 12px 32px -12px rgb(0 0 0 / 0.6);
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+:root[data-theme='light'] {
+  color-scheme: light;
+  --canvas: #f1f3f4;
+  --surface: #ffffff;
+  --raised: #e7eaec;
+  --line: #d2d8dc;
+  --ink: #14181b;
+  --muted: #525c64;
+  --action: #14181b;
+  --action-ink: #ffffff;
+  --data: #1366c9;
+  --good: #14734a;
+  --warn: #7f5200;
+  --bad: #b82a2a;
+  --lift: 0 12px 32px -16px rgb(20 24 27 / 0.28);
+}
+
+@theme inline {
+  --color-canvas: var(--canvas);
+  --color-surface: var(--surface);
+  --color-raised: var(--raised);
+  --color-line: var(--line);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-action: var(--action);
+  --color-action-ink: var(--action-ink);
+  --color-data: var(--data);
+  --color-good: var(--good);
+  --color-warn: var(--warn);
+  --color-bad: var(--bad);
+  --font-sans: 'IBM Plex Sans', system-ui, sans-serif;
+  --font-display: 'Bricolage Grotesque Variable', 'IBM Plex Sans', system-ui, sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
+  --radius-sm: 6px;
+  --radius: 8px;
+  --radius-md: 10px;
+  --radius-lg: 16px;
+  --shadow-lift: var(--lift);
+}
+
+@layer base {
+  body {
+    background: var(--canvas);
+    color: var(--ink);
+    font-family: var(--font-sans);
+  }
+  h1,
+  h2 {
+    font-family: var(--font-display);
+    text-wrap: balance;
+  }
+  h1 {
+    letter-spacing: -0.025em;
+  }
+  ::selection {
+    background: var(--data);
+    color: var(--canvas);
+  }
+  input,
+  progress {
+    accent-color: var(--action);
+  }
+  button,
+  a,
+  summary,
+  input,
+  select,
+  textarea {
+    transition-property: color, background-color, border-color, box-shadow, transform, opacity;
+    transition-duration: 160ms;
+    transition-timing-function: var(--ease);
+  }
+  /* Opens smoothly where the browser can animate to an unknown height, and at once elsewhere. */
+  details:not(.menu)::details-content {
+    height: 0;
+    overflow: clip;
+    overflow-clip-margin: 6px;
+    transition:
+      height 260ms var(--ease),
+      content-visibility 260ms allow-discrete;
+  }
+  details[open]:not(.menu)::details-content {
+    height: auto;
+  }
+  :focus-visible {
+    outline: 2px solid var(--data);
+    outline-offset: 2px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    ::before,
+    ::after {
+      animation-duration: 0.01ms !important;
+      animation-delay: 0s !important;
+      /* None at all: even an instant one makes inherited colours arrive level by level. */
+      transition: none !important;
+    }
+  }
+}
+
+@keyframes sweep {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(334%);
+  }
+}
+
+/* Content arrives in reading order, once, when a page or view opens. */
+@utility arrive {
+  animation: arrive 420ms var(--ease) both;
+}
+@utility arrive-children {
+  & > * {
+    animation: arrive 420ms var(--ease) both;
+  }
+  & > :nth-child(2) {
+    animation-delay: 45ms;
+  }
+  & > :nth-child(3) {
+    animation-delay: 90ms;
+  }
+  & > :nth-child(4) {
+    animation-delay: 135ms;
+  }
+  & > :nth-child(n + 5) {
+    animation-delay: 180ms;
+  }
+}
+@keyframes arrive {
+  from {
+    opacity: 0;
+    translate: 0 14px;
+  }
+}
+@keyframes grow {
+  from {
+    scale: 0 1;
+  }
+}
+@utility grow {
+  transform-origin: left;
+  animation: grow 700ms var(--ease) both;
+}
+
+/* The marker behind the current choice slides from one to the next. */
+.slider {
+  position: absolute;
+  top: 0;
+  left: 0;
+  transition:
+    transform 320ms var(--ease),
+    width 320ms var(--ease),
+    height 320ms var(--ease);
+}
+
+dialog {
+  color: var(--ink);
+}
+dialog[open] {
+  animation: open 260ms var(--ease);
+}
+dialog::backdrop {
+  background: rgb(8 10 12 / 0.55);
+  animation: fade 200ms ease-out;
+}
+@keyframes open {
+  from {
+    opacity: 0;
+    scale: 0.97;
+    translate: 0 10px;
+  }
+}
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+}
+
+/* Between pages the frame stays still and only the content changes. */
+::view-transition {
+  pointer-events: none;
+}
+.frame-top {
+  view-transition-name: frame-top;
+}
+.frame-side {
+  view-transition-name: frame-side;
+}
+::view-transition-group(frame-top) {
+  z-index: 2;
+}
+::view-transition-old(root) {
+  animation: fade 110ms ease-in reverse both;
+}
+::view-transition-new(root) {
+  animation: fade 220ms ease-out both;
+}
+::view-transition-old(frame-top),
+::view-transition-new(frame-top),
+::view-transition-old(frame-side),
+::view-transition-new(frame-side) {
+  animation-duration: 180ms;
+}
+/* A new theme spreads from the button that was pressed. */
+:root[data-turning] .frame-top,
+:root[data-turning] .frame-side {
+  view-transition-name: none;
+}
+:root[data-turning]::view-transition-old(root) {
+  animation: none;
+}
+:root[data-turning]::view-transition-new(root) {
+  animation: spread 520ms var(--ease) both;
+}
+@keyframes spread {
+  from {
+    clip-path: circle(0 at var(--turn-x) var(--turn-y));
+  }
+  to {
+    clip-path: circle(150vmax at var(--turn-x) var(--turn-y));
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}

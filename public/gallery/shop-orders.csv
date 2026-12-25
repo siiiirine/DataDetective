@@ -1,0 +1,616 @@
+order,date,product,city,quantity,price,delivery days,rating
+O10000,2025-11-04,Desk lamp,PARIS ,4,34.5,5,2
+O10001,2025-11-11,Water bottle,Lille,2,17.53,4,3
+O10002,2025-06-28,Water bottle,Paris,3,17.98,3,1
+O10003,2025-05-28,Desk lamp,Lille,1,34.13,6,3
+O10004,2025-10-27,Backpack,PARIS ,2,57.21,2,5
+O10005,2025-10-16,Water bottle,paris,1,18.62,3,3
+O10006,2025-11-15,Notebook,Lille,2,6.8,4,4
+O10007,2025-12-12,Notebook,Nantes,1,6.63,5,1
+O10008,2025-09-03,Backpack,lyon,2,56.88,5,4
+O10009,2025-08-23,Backpack,PARIS ,1,60.22,2,5
+O10010,2025-10-13,Notebook,Paris,1,6.51,4,5
+O10011,2025-05-13,Desk lamp,lyon,2,35.57,3,5
+O10012,2025-02-19,Water bottle,Nantes,1,17.22,5,4
+O10013,2025-10-07,Water bottle,Nantes,1,17.91,6,4
+O10014,2025-03-21,Desk lamp,Lyon,2,35.55,4,4
+O10015,2025-08-31,Water bottle,lille ,4,18.08,4,4
+O10016,2025-06-06,Backpack,PARIS ,2,60.52,3,3
+O10017,2025-02-07,Notebook,Paris,4,6.43,1,4
+O10018,2025-09-12,Desk lamp,paris,1,34.62,1,3
+O10019,2025-08-23,Notebook,Lyon,1,6.58,6,5
+O10020,2025-01-25,Water bottle,paris,2,17.41,2,4
+O10021,2025-09-29,Water bottle,Lille,3,17.33,3,4
+O10022,2025-02-10,Notebook,paris,3,6.43,2,5
+O10023,2025-05-28,Backpack,lyon,4,59.83,5,3
+O10024,2025-04-29,Water bottle,Paris,2,18.53,4,2
+O10025,2025-12-10,Backpack,Paris,2,60.03,1,5
+O10026,2025-05-24,Notebook,PARIS ,2,6.69,3,3
+O10027,2025-05-16,Backpack,Lyon,2,55.87,6,4
+O10028,2025-05-22,Desk lamp,lille ,2,32.93,4,5
+O10029,2025-05-12,Backpack,paris,1,55.18,2,5
+O10030,2025-06-29,Notebook,Paris,1,6.62,1,4
+O10031,2025-08-25,Desk lamp,Nantes,1,33.03,4,2
+O10032,2025-07-02,Backpack,Nantes,2,60.46,3,4
+O10033,2025-03-04,Desk lamp,Paris,1,9999,5,4
+O10034,2025-11-13,Desk lamp,Lyon,1,34.21,5,5
+O10035,2025-08-06,Backpack,Lyon,4,56.85,5,4
+O10036,2025-10-05,Notebook,lille ,-2,6.68,5,1
+O10037,2025-08-02,Notebook,Paris,1,9999,3,5
+O10038,2025-05-16,Desk lamp,Nantes,2,34.51,6,2
+O10039,2025-05-05,Backpack,paris,3,58.74,,5
+O10040,2025-04-30,Notebook,Nantes,3,6.43,7,4
+O10041,2025-12-11,Backpack,Lyon,1,59.81,5,3
+O10042,2025-07-29,Notebook,Lyon,1,6.41,6,5
+O10043,2025-02-21,Backpack,Lyon,1,59.25,5,1
+O10044,2025-11-26,Backpack,Lyon,4,57.31,6,5
+O10045,2025-01-22,Notebook,lille ,1,6.34,5,2
+O10046,2025-11-19,Notebook,Nantes,1,6.36,6,3
+O10047,2025-10-03,Water bottle,Paris,2,18.5,4,5
+O10048,2025-11-26,Backpack,Lyon,1,60.25,3,5
+O10049,2025-03-06,Backpack,Paris,1,58.64,3,4
+O10050,2025-03-03,Desk lamp,PARIS ,2,34.5,2,3
+O10051,2025-02-14,Water bottle,Nantes,1,17.22,7,4
+O10052,2025-12-03,Notebook,paris,1,6.54,2,5
+O10053,2025-06-29,Water bottle,paris,2,17.73,5,3
+O10054,2025-03-02,Notebook,Paris,2,6.6,4,2
+O10055,2025-03-15,Backpack,PARIS ,2,56.46,4,5
+O10056,2025-02-18,Water bottle,lyon,1,18.09,5,1
+O10057,2025-07-24,Notebook,Lyon,2,6.21,,3
+O10058,2025-09-05,Backpack,Paris,2,58.65,,3
+O10059,2025-04-18,Desk lamp,lyon,4,33.41,3,4
+O10060,2025-06-18,Backpack,Paris,2,58.23,3,5
+O10061,2025-09-25,Notebook,lille ,1,6.45,5,5
+O10062,2025-08-30,Desk lamp,Paris,1,32.93,3,5
+O10063,2025-01-19,Water bottle,paris,3,18.61,1,4
+O10064,2025-07-24,Backpack,Paris,2,56.25,3,5
+O10065,2025-09-18,Water bottle,Nantes,2,18.26,7,3
+O10066,2025-03-31,Backpack,Lyon,2,57.19,6,1
+O10067,2025-01-15,Water bottle,lyon,4,18.86,6,3
+O10068,2025-10-14,Notebook,Lyon,2,6.35,6,3
+O10069,2025-03-15,Notebook,Paris,2,6.81,2,3
+O10070,2025-03-13,Desk lamp,Lille,3,33.25,4,3
+O10071,2025-04-06,Notebook,Lyon,1,6.21,7,3
+O10072,2025-07-28,Desk lamp,Paris,1,35.32,4,5
+O10073,2025-12-27,Desk lamp,Lyon,1,33.5,6,5
+O10074,2025-05-04,Notebook,Nantes,1,6.61,6,3
+O10075,2025-08-05,Backpack,paris,4,57.55,5,2
+O10076,2025-04-19,Backpack,Lyon,1,60.6,5,5
+O10077,2025-08-08,Notebook,Paris,1,6.46,3,5
+O10078,2025-07-01,Backpack,paris,1,55.16,1,5
+O10079,2025-11-08,Notebook,Lyon,4,6.47,5,2
+O10080,2025-09-27,Backpack,lille ,4,55.56,4,3
+O10081,2025-08-20,Backpack,PARIS ,2,55.51,3,3
+O10082,2025-07-20,Water bottle,Lyon,1,17.38,5,1
+O10083,2025-11-05,Desk lamp,Nantes,2,32.54,5,1
+O10084,2025-12-20,Backpack,Lille,1,57.83,4,4
+O10085,2025-08-13,Backpack,Lyon,1,58.55,7,3
+O10086,2025-08-27,Water bottle,Lyon,1,18.8,5,1
+O10087,2025-01-14,Backpack,Paris,1,59.36,3,4
+O10088,2025-02-26,Desk lamp,Lyon,2,34.29,4,4
+O10089,2025-03-28,Desk lamp,PARIS ,1,34.86,3,5
+O10090,2025-10-15,Backpack,Paris,4,56.37,4,4
+O10091,2025-08-28,Desk lamp,PARIS ,3,35.57,1,5
+O10092,2025-05-23,Notebook,Lyon,4,6.21,,3
+O10093,2025-10-07,Desk lamp,Lyon,1,35.31,6,3
+O10094,2025-05-05,Notebook,Lyon,1,6.4,,4
+O10095,2025-03-26,Desk lamp,Lyon,2,32.88,5,4
+O10096,2025-03-08,Backpack,Nantes,2,57.82,5,3
+O10097,2025-03-01,Notebook,Lille,1,6.5,,4
+O10098,2025-12-16,Water bottle,Lyon,2,17.71,5,4
+O10099,2025-10-23,Water bottle,Nantes,4,18.17,5,3
+O10100,2025-08-30,Desk lamp,Paris,2,34.73,2,4
+O10101,2025-06-09,Water bottle,Paris,1,18.2,3,5
+O10102,2025-03-04,Water bottle,Lyon,4,17.79,4,5
+O10103,2025-08-16,Desk lamp,Nantes,4,33.79,4,3
+O10104,2025-04-15,Water bottle,Lyon,3,18.57,6,4
+O10105,2025-02-21,Water bottle,Paris,2,17.69,4,4
+O10106,2025-05-15,Water bottle,Paris,2,18.74,2,4
+O10107,2025-04-11,Notebook,Lyon,1,6.58,5,3
+O10108,2025-01-19,Notebook,Lyon,1,6.5,6,1
+O10109,2025-09-19,Notebook,Nantes,2,6.52,5,2
+O10110,2025-08-08,Backpack,Lille,1,57.36,5,1
+O10111,2025-01-15,Notebook,Lyon,1,6.74,6,4
+O10112,2025-02-13,Water bottle,Lyon,2,17.88,5,4
+O10113,2025-11-17,Water bottle,Lyon,2,18.89,5,4
+O10114,2025-02-20,Desk lamp,Paris,1,33.46,4,5
+O10115,2025-05-02,Water bottle,Paris,1,17.26,4,1
+O10116,2025-01-11,Desk lamp,Nantes,2,35.64,5,1
+O10117,2025-02-20,Water bottle,Lyon,1,17.73,4,4
+O10118,2025-01-06,Desk lamp,Paris,1,33.14,5,2
+O10119,2025-04-26,Backpack,Lille,1,55.69,7,5
+O10120,2025-06-09,Desk lamp,Lyon,2,33.39,6,3
+O10121,2025-05-09,Notebook,lyon,1,6.54,3,3
+O10122,2025-09-22,Backpack,Paris,4,59.32,2,5
+O10123,2025-12-23,Notebook,Paris,1,6.56,3,1
+O10124,2025-02-24,Desk lamp,Lyon,1,33.74,4,1
+O10125,2025-07-02,Water bottle,lyon,2,17.74,5,2
+O10126,2025-10-04,Water bottle,PARIS ,1,17.18,5,5
+O10127,2025-12-30,Backpack,Lyon,1,60.4,,4
+O10128,2025-08-22,Desk lamp,Paris,1,33.55,4,4
+O10129,2025-03-01,Desk lamp,Paris,1,33.72,2,3
+O10130,2025-10-15,Desk lamp,Nantes,3,34.75,6,1
+O10131,2025-08-14,Water bottle,Nantes,2,18.6,5,4
+O10132,2025-02-05,Notebook,paris,4,6.52,2,4
+O10133,2025-05-28,Water bottle,Lyon,2,18.51,4,4
+O10134,2025-12-20,Backpack,Nantes,1,58.7,,5
+O10135,2025-01-06,Water bottle,Paris,1,18.84,4,5
+O10136,2025-02-07,Notebook,Paris,1,6.37,1,5
+O10137,2025-03-03,Notebook,paris,1,6.34,2,4
+O10138,2025-11-01,Backpack,Paris,2,60.54,1,5
+O10139,2025-05-22,Desk lamp,Nantes,1,35.48,5,5
+O10140,2025-04-17,Backpack,Paris,1,60.26,5,1
+O10141,2025-12-26,Water bottle,Paris,1,17.64,2,5
+O10142,2025-06-11,Water bottle,Paris,1,17.46,,3
+O10143,2025-12-16,Desk lamp,Paris,4,35.15,3,4
+O10144,2025-08-08,Desk lamp,Paris,2,34.74,4,5
+O10145,2025-09-26,Backpack,Paris,4,58.32,3,4
+O10146,2025-01-27,Desk lamp,Lyon,3,34.98,3,2
+O10147,2025-07-02,Water bottle,Paris,2,18.26,4,5
+O10148,2025-01-20,Notebook,lyon,1,6.31,5,4
+O10149,2025-06-07,Notebook,Lille,2,6.37,5,2
+O10150,2025-11-02,Water bottle,PARIS ,1,18.63,4,1
+O10151,2025-06-19,Backpack,lille ,4,56.48,4,5
+O10152,2025-11-15,Backpack,paris,1,56.38,3,4
+O10153,2025-12-22,Backpack,Nantes,2,59.87,3,5
+O10154,2025-06-10,Water bottle,paris,2,18.47,4,3
+O10155,2025-05-07,Backpack,Paris,1,60.12,2,2
+O10156,2025-05-21,Notebook,paris,2,6.18,3,1
+O10157,2025-07-23,Desk lamp,Lille,1,35.03,6,1
+O10158,2025-01-09,Backpack,Paris,2,55.14,3,4
+O10159,2025-02-25,Desk lamp,paris,1,32.36,3,5
+O10160,2025-06-09,Notebook,lyon,4,6.2,4,4
+O10161,2025-02-09,Desk lamp,Nantes,4,33.66,5,4
+O10162,2025-06-06,Desk lamp,Paris,1,33.13,3,5
+O10163,2025-02-14,Desk lamp,paris,1,34.87,3,5
+O10164,2025-08-03,Backpack,paris,2,60.4,,2
+O10165,2025-01-11,Notebook,Lille,3,6.47,7,3
+O10166,2025-04-08,Notebook,Lyon,2,6.31,5,1
+O10167,2025-07-08,Water bottle,lille ,1,17.86,5,5
+O10168,2025-06-24,Desk lamp,Nantes,4,35.45,4,2
+O10169,2025-06-18,Desk lamp,Lyon,4,33.08,4,4
+O10170,2025-02-16,Notebook,Nantes,2,6.55,5,3
+O10171,2025-07-28,Notebook,paris,1,6.82,4,4
+O10172,2025-09-28,Notebook,Lyon,4,6.73,5,4
+O10173,2025-09-25,Notebook,Paris,1,6.44,2,4
+O10174,2025-01-31,Desk lamp,lille ,2,34.32,5,1
+O10175,2025-10-02,Water bottle,Paris,1,17.32,3,5
+O10176,2025-04-10,Notebook,paris,1,6.56,4,3
+O10177,2025-09-19,Notebook,Nantes,1,6.2,4,2
+O10178,2025-08-22,Water bottle,Lyon,1,17.44,,5
+O10179,2025-06-21,Water bottle,Nantes,2,17.81,5,5
+O10180,2025-07-05,Backpack,Lille,3,60.09,,2
+O10181,2025-02-06,Desk lamp,lyon,3,34.75,,3
+O10182,2025-06-23,Notebook,lille ,3,6.32,5,3
+O10183,2025-05-10,Water bottle,Nantes,1,17.29,5,5
+O10184,2025-07-01,Notebook,Nantes,-4,6.27,,1
+O10185,2025-11-30,Desk lamp,Paris,1,32.77,3,3
+O10186,2025-09-18,Notebook,paris,2,6.73,3,5
+O10187,2025-03-08,Notebook,Paris,1,6.25,4,5
+O10188,2025-01-24,Water bottle,Paris,2,18.79,2,5
+O10189,2025-05-27,Notebook,Paris,1,6.62,3,3
+O10190,2025-11-18,Water bottle,paris,3,18.24,4,3
+O10191,2025-08-28,Water bottle,Paris,1,18.59,5,4
+O10192,2025-01-06,Desk lamp,lyon,1,33.27,,4
+O10193,2025-12-11,Notebook,PARIS ,1,6.78,5,3
+O10194,2025-05-27,Water bottle,lyon,1,18.46,4,5
+O10195,2025-08-02,Desk lamp,Nantes,1,32.39,5,1
+O10196,2025-07-15,Water bottle,Paris,2,17.11,,3
+O10197,2025-05-08,Desk lamp,lyon,1,32.45,6,4
+O10198,2025-02-15,Water bottle,Paris,1,18.41,,3
+O10199,2025-09-18,Water bottle,Paris,1,17.42,3,5
+O10200,2025-11-13,Water bottle,PARIS ,1,18.76,2,5
+O10201,2025-03-20,Water bottle,Lyon,1,17.78,6,4
+O10202,2025-11-18,Water bottle,Lille,1,18.78,4,3
+O10203,2025-12-24,Water bottle,Lyon,1,17.62,5,4
+O10204,2025-11-25,Backpack,Paris,2,58.6,2,5
+O10205,2025-08-10,Desk lamp,lille ,1,32.55,4,4
+O10206,2025-03-02,Notebook,Nantes,1,6.72,5,4
+O10207,2025-12-10,Water bottle,Paris,2,18.71,4,3
+O10208,2025-06-14,Backpack,paris,1,57.95,3,5
+O10209,2025-03-19,Desk lamp,lyon,1,33.31,6,5
+O10210,2025-07-11,Water bottle,Nantes,1,17.11,5,2
+O10211,2025-06-18,Water bottle,Nantes,3,18.06,,3
+O10212,2025-05-02,Backpack,Paris,1,55.78,4,5
+O10213,2025-04-12,Desk lamp,paris,2,34.18,3,2
+O10214,2025-01-08,Backpack,Lille,2,60.49,,4
+O10215,2025-06-08,Backpack,Lille,4,60.54,,5
+O10216,2025-02-05,Backpack,Nantes,1,58.98,4,5
+O10217,2025-11-30,Desk lamp,Nantes,2,35.15,4,4
+O10218,2025-04-24,Desk lamp,paris,2,33.15,4,5
+O10219,2025-02-19,Water bottle,lyon,2,18.12,5,1
+O10220,2025-10-26,Backpack,Paris,1,56.64,3,4
+O10221,2025-08-12,Water bottle,Paris,1,17.74,3,5
+O10222,2025-12-28,Backpack,Paris,2,55.54,1,4
+O10223,2025-01-12,Water bottle,paris,1,18.53,3,5
+O10224,2025-04-18,Water bottle,Lyon,2,18.07,,3
+O10225,2025-05-21,Desk lamp,Nantes,1,32.4,6,4
+O10226,2025-05-20,Water bottle,Lyon,1,17.12,5,2
+O10227,2025-08-07,Notebook,Lyon,2,6.2,3,5
+O10228,2025-07-26,Backpack,Paris,2,60.06,2,3
+O10229,2025-03-16,Backpack,Paris,1,60.43,4,4
+O10230,2025-05-18,Desk lamp,PARIS ,1,35.63,4,4
+O10231,2025-07-08,Backpack,lille ,1,56.01,5,3
+O10232,2025-10-20,Water bottle,lyon,3,to confirm,4,5
+O10233,2025-09-09,Water bottle,Lyon,3,17.72,5,5
+O10234,2025-12-07,Backpack,paris,2,58.82,4,4
+O10235,2025-04-06,Water bottle,Lyon,1,17.81,7,1
+O10236,2025-05-23,Water bottle,Paris,1,18.04,4,5
+O10237,2025-11-12,Desk lamp,Lyon,1,35.13,5,4
+O10238,2025-06-22,Backpack,Paris,1,57.86,2,4
+O10239,2025-10-22,Desk lamp,Paris,4,33.61,3,5
+O10240,2025-03-05,Notebook,Paris,1,6.49,4,2
+O10241,2025-08-20,Desk lamp,Paris,1,34.46,3,4
+O10242,2025-05-19,Backpack,Lyon,1,57.81,5,1
+O10243,2025-05-19,Water bottle,Lyon,1,18.41,5,2
+O10244,2025-06-08,Backpack,Paris,1,59.62,3,1
+O10245,2025-09-20,Notebook,Paris,2,6.75,4,5
+O10246,2025-05-30,Backpack,Lille,4,59.73,5,4
+O10247,2025-03-11,Water bottle,Paris,3,17.95,5,5
+O10248,2025-07-18,Backpack,Lyon,1,60.26,6,2
+O10249,2025-11-10,Backpack,Lyon,1,60.5,6,2
+O10250,2025-10-25,Desk lamp,Nantes,1,34.13,5,4
+O10251,2025-01-10,Desk lamp,Nantes,2,33.06,4,5
+O10252,2025-04-16,Water bottle,Paris,1,17.69,3,4
+O10253,2025-06-25,Notebook,Paris,2,6.27,1,5
+O10254,2025-10-31,Notebook,Paris,1,6.35,6,5
+O10255,2025-06-18,Notebook,Paris,1,6.39,3,5
+O10256,2025-10-17,Backpack,Paris,1,58.94,5,2
+O10257,2025-03-26,Backpack,Lyon,1,58.63,6,2
+O10258,2025-12-02,Notebook,Lille,1,6.3,4,5
+O10259,2025-07-28,Water bottle,Lyon,1,18.04,5,2
+O10260,2025-10-25,Notebook,lille ,3,6.48,6,2
+O10261,2025-08-30,Backpack,Lyon,2,57.73,,5
+O10262,2025-05-23,Desk lamp,Lyon,4,33.82,5,4
+O10263,2025-04-16,Notebook,Lyon,2,6.18,,2
+O10264,2025-02-22,Desk lamp,Lyon,1,33.24,5,5
+O10265,2025-12-05,Backpack,Lyon,1,59.7,4,5
+O10266,2025-09-23,Desk lamp,Lyon,1,33.48,5,3
+O10267,2025-02-18,Desk lamp,Nantes,1,32.43,3,4
+O10268,2025-09-05,Water bottle,paris,4,17.8,4,5
+O10269,2025-08-09,Water bottle,Lyon,4,17.53,6,3
+O10270,2025-12-28,Water bottle,lille ,1,17.62,6,2
+O10271,2025-08-13,Desk lamp,Paris,2,33.14,4,4
+O10272,2025-08-23,Desk lamp,Paris,1,33.92,4,3
+O10273,2025-01-08,Water bottle,Nantes,1,18.59,6,5
+O10274,2025-04-05,Desk lamp,Paris,1,35.11,3,5
+O10275,2025-08-01,Backpack,lyon,1,to confirm,,3
+O10276,2025-08-21,Backpack,Paris,4,56.26,4,4
+O10277,2025-12-17,Desk lamp,Lille,3,35.53,4,4
+O10278,2025-01-21,Water bottle,Paris,1,18.45,4,5
+O10279,2025-08-25,Notebook,Paris,4,6.46,4,4
+O10280,2025-04-11,Water bottle,Nantes,2,17.23,4,4
+O10281,2025-01-16,Desk lamp,Lyon,2,35.68,6,1
+O10282,2025-03-24,Water bottle,Lyon,4,18.59,5,2
+O10283,2025-10-10,Desk lamp,Paris,1,35.57,4,3
+O10284,2025-07-03,Desk lamp,Lyon,2,33.7,6,3
+O10285,2025-03-18,Water bottle,Nantes,3,17.64,5,3
+O10286,2025-02-26,Desk lamp,Lyon,4,34.12,4,5
+O10287,2025-09-04,Water bottle,Nantes,3,18.4,,1
+O10288,2025-07-19,Water bottle,lille ,2,17.81,6,3
+O10289,2025-10-10,Desk lamp,lyon,2,32.39,5,2
+O10290,2025-06-15,Notebook,Lyon,2,6.7,6,1
+O10291,2025-06-17,Backpack,Nantes,2,60.75,5,3
+O10292,2025-03-21,Water bottle,Lille,1,17.62,3,4
+O10293,2025-12-28,Backpack,paris,4,55.68,2,5
+O10294,2025-09-02,Desk lamp,PARIS ,1,33.1,3,5
+O10295,2025-09-09,Desk lamp,paris,1,34.69,4,5
+O10296,2025-02-21,Backpack,Lyon,1,55.58,5,4
+O10297,2025-07-11,Desk lamp,Lyon,2,32.5,5,3
+O10298,2025-10-01,Water bottle,paris,3,17.99,1,1
+O10299,2025-05-08,Notebook,Paris,1,6.73,4,5
+O10300,2025-08-16,Desk lamp,lyon,1,34.95,5,5
+O10301,2025-01-26,Desk lamp,Nantes,1,35.53,6,3
+O10302,2025-04-30,Notebook,Nantes,2,6.82,6,4
+O10303,2025-05-09,Desk lamp,lyon,2,32.46,4,4
+O10304,2025-12-07,Notebook,Nantes,1,6.63,5,2
+O10305,2025-04-17,Water bottle,Lyon,3,17.41,5,4
+O10306,2025-04-15,Notebook,Lyon,1,6.42,5,5
+O10307,2025-05-26,Desk lamp,Paris,1,34.37,1,5
+O10308,2025-02-23,Backpack,Paris,2,56.94,2,4
+O10309,2025-10-16,Notebook,Nantes,2,6.47,5,3
+O10310,2025-12-02,Backpack,Paris,2,57.07,3,3
+O10311,2025-06-17,Water bottle,Lyon,2,18.09,,2
+O10312,2025-04-05,Water bottle,Lyon,1,17.86,5,2
+O10313,2025-11-17,Water bottle,Lyon,1,17.73,5,3
+O10314,2025-10-30,Water bottle,Paris,2,17.59,4,1
+O10315,2025-02-22,Backpack,Nantes,1,58.77,5,5
+O10316,2025-05-30,Backpack,Lyon,1,59.73,5,4
+O10317,2025-04-30,Desk lamp,Nantes,1,34.6,5,5
+O10318,2025-05-31,Desk lamp,Nantes,2,33.37,6,5
+O10319,2025-02-20,Notebook,Paris,2,6.42,3,4
+O10320,2025-12-29,Water bottle,Paris,1,17.79,,1
+O10321,2025-01-23,Desk lamp,lyon,1,35.56,7,2
+O10322,2025-02-20,Desk lamp,Lille,2,33.47,5,5
+O10323,2025-06-13,Water bottle,PARIS ,1,17.34,4,5
+O10324,2025-02-16,Desk lamp,Paris,1,34.73,2,5
+O10325,2025-10-15,Notebook,Lyon,2,6.2,4,4
+O10326,2025-04-01,Notebook,Paris,4,6.73,3,1
+O10327,2025-12-07,Water bottle,lyon,3,18.57,5,4
+O10328,2025-01-21,Desk lamp,lyon,1,33.3,5,1
+O10329,2025-07-07,Notebook,lille ,1,6.49,,5
+O10330,2025-11-13,Notebook,paris,1,6.41,2,5
+O10331,2025-01-09,Water bottle,Lyon,4,17.59,5,2
+O10332,2025-05-20,Desk lamp,Paris,1,35.52,3,5
+O10333,2025-06-24,Notebook,Nantes,2,6.19,5,3
+O10334,2025-03-19,Desk lamp,paris,1,33.11,3,1
+O10335,2025-08-08,Water bottle,Paris,1,17.77,2,5
+O10336,2025-01-28,Backpack,Paris,2,57.47,4,4
+O10337,2025-03-11,Water bottle,Paris,1,17.66,2,4
+O10338,2025-06-22,Backpack,Lille,2,56.35,6,2
+O10339,2025-12-26,Notebook,Lille,1,6.45,3,5
+O10340,2025-05-01,Water bottle,Nantes,2,18.36,4,5
+O10341,2025-05-12,Water bottle,PARIS ,1,17.57,4,4
+O10342,2025-12-12,Water bottle,Lyon,1,17.41,5,4
+O10343,2025-11-13,Notebook,Lyon,2,6.51,3,5
+O10344,2025-08-16,Water bottle,Lyon,1,17.19,4,4
+O10345,2025-03-24,Backpack,Nantes,1,60.37,6,4
+O10346,2025-12-17,Water bottle,PARIS ,1,18.73,2,4
+O10347,2025-11-25,Backpack,Lille,1,60.77,4,1
+O10348,2025-05-17,Backpack,Paris,1,58.53,4,4
+O10349,2025-09-26,Water bottle,PARIS ,2,17.43,2,5
+O10350,2025-02-09,Backpack,Lille,2,59.55,7,2
+O10351,2025-07-27,Backpack,Lyon,1,59.72,4,3
+O10352,2025-08-09,Desk lamp,Paris,1,33.88,2,5
+O10353,2025-01-16,Desk lamp,Lille,2,32.58,4,5
+O10354,2025-05-19,Water bottle,PARIS ,4,17.15,,4
+O10355,2025-01-15,Desk lamp,PARIS ,3,34.34,3,5
+O10356,2025-12-09,Desk lamp,lyon,1,33.4,,1
+O10357,2025-09-18,Desk lamp,Nantes,1,33.65,4,2
+O10358,2025-01-04,Backpack,Paris,2,59.11,3,5
+O10359,2025-05-25,Notebook,Paris,1,6.59,4,5
+O10360,2025-11-01,Notebook,lille ,1,6.62,,2
+O10361,2025-10-01,Notebook,PARIS ,2,6.4,4,4
+O10362,2025-10-12,Backpack,lyon,2,55.39,5,4
+O10363,2025-07-11,Desk lamp,lyon,3,35.56,4,3
+O10364,2025-10-27,Notebook,Paris,1,6.51,2,5
+O10365,2025-07-26,Backpack,Paris,1,60.24,2,5
+O10366,2025-03-14,Water bottle,paris,-1,17.46,3,5
+O10367,2025-05-19,Desk lamp,Nantes,2,35.38,5,3
+O10368,2025-05-13,Water bottle,PARIS ,1,18.28,4,5
+O10369,2025-08-27,Notebook,Paris,3,6.22,1,4
+O10370,2025-05-17,Desk lamp,Paris,3,33.98,2,5
+O10371,2025-03-25,Notebook,Lyon,1,6.27,6,1
+O10372,2025-11-24,Notebook,Nantes,4,6.71,5,4
+O10373,2025-09-08,Water bottle,Paris,2,17.17,2,5
+O10374,2025-11-14,Desk lamp,Nantes,2,35.61,6,1
+O10375,2025-09-13,Notebook,Lyon,1,6.76,4,4
+O10376,2025-08-04,Backpack,lyon,4,59.97,5,5
+O10377,2025-12-12,Backpack,Paris,4,56.32,3,5
+O10378,2025-11-16,Desk lamp,Nantes,1,34.1,5,2
+O10379,2025-08-19,Water bottle,paris,1,18.53,2,4
+O10380,2025-05-22,Water bottle,Paris,1,17.95,2,5
+O10381,2025-09-08,Notebook,lille ,2,6.42,,5
+O10382,2025-06-24,Notebook,Nantes,1,6.5,6,2
+O10383,2025-12-08,Water bottle,Paris,1,18.27,1,3
+O10384,2025-01-02,Notebook,Paris,4,6.35,4,3
+O10385,2025-03-30,Backpack,Paris,1,59.51,2,1
+O10386,2025-06-01,Backpack,Lyon,1,58.5,5,4
+O10387,2025-03-15,Notebook,Lille,1,to confirm,6,2
+O10388,2025-03-31,Notebook,Lyon,1,6.8,4,5
+O10389,2025-04-19,Backpack,Lyon,1,59.71,6,3
+O10390,2025-10-06,Backpack,Paris,2,59.49,3,5
+O10391,2025-04-20,Desk lamp,lille ,1,33.15,5,3
+O10392,2025-06-08,Desk lamp,Lyon,1,35.49,4,1
+O10393,2025-05-12,Desk lamp,lyon,1,33.14,,3
+O10394,2025-05-17,Water bottle,Nantes,1,to confirm,5,4
+O10395,2025-09-14,Desk lamp,Nantes,1,32.77,7,4
+O10396,2025-03-03,Notebook,Paris,1,6.24,2,3
+O10397,2025-04-23,Desk lamp,Lyon,1,to confirm,5,5
+O10398,2025-11-04,Backpack,paris,2,56.87,2,5
+O10399,2025-10-10,Backpack,lyon,1,55.16,6,4
+O10400,2025-05-02,Notebook,lyon,1,6.34,,5
+O10401,2025-04-16,Water bottle,PARIS ,4,18.88,4,5
+O10402,2025-08-29,Desk lamp,PARIS ,1,34.48,3,5
+O10403,2025-12-29,Water bottle,lyon,1,17.45,5,3
+O10404,2025-07-24,Water bottle,lille ,3,18.5,6,5
+O10405,2025-12-03,Backpack,PARIS ,1,57.64,2,4
+O10406,2025-12-14,Backpack,paris,1,57.12,3,4
+O10407,2025-03-04,Notebook,Paris,4,6.5,4,5
+O10408,2025-04-29,Notebook,Paris,2,6.22,1,5
+O10409,2025-03-31,Backpack,PARIS ,4,56.28,2,5
+O10410,2025-09-11,Desk lamp,Paris,1,35.4,3,5
+O10411,2025-08-30,Water bottle,Lille,2,17.13,,3
+O10412,2025-12-25,Notebook,Paris,4,to confirm,4,1
+O10413,2025-08-02,Desk lamp,lille ,2,34.09,4,5
+O10414,2025-06-08,Notebook,lille ,2,6.69,5,4
+O10415,2025-06-03,Water bottle,paris,1,18.75,2,3
+O10416,2025-02-28,Notebook,Lyon,2,6.37,6,5
+O10417,2025-09-27,Backpack,Nantes,2,60.68,5,3
+O10418,2025-12-14,Notebook,Lyon,1,6.38,4,3
+O10419,2025-07-11,Backpack,Paris,1,57.49,3,4
+O10420,2025-06-06,Notebook,paris,1,6.46,4,4
+O10421,2025-09-23,Backpack,PARIS ,2,57.03,4,3
+O10422,2025-12-09,Desk lamp,Nantes,4,35.59,4,4
+O10423,2025-11-01,Backpack,Paris,1,56.57,4,1
+O10424,2025-04-15,Backpack,Paris,3,56.17,3,5
+O10425,2025-04-25,Notebook,Nantes,1,6.57,3,4
+O10426,2025-09-20,Backpack,paris,3,56.35,4,5
+O10427,2025-04-04,Notebook,Nantes,2,to confirm,4,5
+O10428,2025-03-15,Notebook,Lyon,1,6.6,6,5
+O10429,2025-06-14,Notebook,Lyon,1,6.78,4,5
+O10430,2025-07-06,Backpack,PARIS ,3,59.92,3,5
+O10431,2025-01-22,Notebook,lille ,1,6.8,6,3
+O10432,2025-04-10,Backpack,Nantes,1,60.14,6,1
+O10433,2025-08-24,Backpack,Paris,1,60.69,2,5
+O10434,2025-10-07,Water bottle,Lille,1,18.39,5,3
+O10435,2025-05-27,Desk lamp,Paris,1,32.57,4,5
+O10436,2025-03-13,Desk lamp,paris,3,32.8,1,3
+O10437,2025-06-30,Notebook,paris,2,6.66,1,2
+O10438,2025-10-24,Notebook,paris,1,6.81,,4
+O10439,2025-05-19,Notebook,PARIS ,1,6.27,2,1
+O10440,2025-03-09,Backpack,Nantes,2,to confirm,6,2
+O10441,2025-04-02,Water bottle,Lyon,1,18.01,7,5
+O10442,2025-01-02,Notebook,Lyon,1,6.82,5,1
+O10443,2025-11-23,Backpack,lyon,3,59.18,5,5
+O10444,2025-01-07,Water bottle,Nantes,1,18.51,6,5
+O10445,2025-12-09,Desk lamp,lille ,1,35.63,5,5
+O10446,2025-12-05,Desk lamp,paris,2,32.86,2,5
+O10447,2025-10-02,Water bottle,Lyon,1,17.93,6,1
+O10448,2025-10-06,Water bottle,Paris,2,18.44,5,1
+O10449,2025-09-29,Water bottle,Nantes,2,18.15,4,3
+O10450,2025-05-14,Desk lamp,Lille,4,33.78,4,5
+O10451,2025-11-05,Water bottle,Nantes,1,18.76,7,1
+O10452,2025-11-17,Water bottle,Nantes,3,18.37,5,3
+O10453,2025-10-19,Notebook,Lyon,1,6.62,5,1
+O10454,2025-01-14,Water bottle,Lyon,1,18.29,4,3
+O10455,2025-04-07,Notebook,Lyon,1,6.64,5,4
+O10456,2025-01-24,Notebook,Paris,2,6.41,2,5
+O10457,2025-07-15,Water bottle,Lyon,3,18.15,4,2
+O10458,2025-08-24,Backpack,Paris,2,56.04,3,4
+O10459,2025-07-10,Water bottle,Nantes,1,17.33,4,3
+O10460,2025-07-14,Notebook,lille ,2,6.82,5,4
+O10461,2025-02-12,Water bottle,PARIS ,2,17.15,4,4
+O10462,2025-11-20,Water bottle,Lyon,2,17.26,5,3
+O10463,2025-03-05,Notebook,Paris,1,6.24,,3
+O10464,2025-01-27,Desk lamp,lyon,1,34.49,5,1
+O10465,2025-04-06,Notebook,paris,1,6.4,3,5
+O10466,2025-08-19,Desk lamp,Nantes,1,33.43,,5
+O10467,2025-03-06,Water bottle,Lyon,4,17.43,5,5
+O10468,2025-04-10,Water bottle,Paris,1,17.23,,2
+O10469,2025-07-06,Backpack,Lyon,1,58.1,5,5
+O10470,2025-02-27,Water bottle,Lyon,1,17.73,4,5
+O10471,2025-07-04,Water bottle,Nantes,2,17.33,6,1
+O10472,2025-03-30,Backpack,Paris,4,55.26,2,5
+O10473,2025-08-28,Backpack,Paris,1,59.3,3,4
+O10474,2025-08-14,Water bottle,lyon,2,17.17,4,5
+O10475,2025-08-22,Water bottle,paris,2,17.79,3,5
+O10476,2025-11-22,Backpack,Paris,1,56.08,3,4
+O10477,2025-02-16,Backpack,paris,1,59.03,3,5
+O10478,2025-01-07,Backpack,Paris,1,58.08,3,5
+O10479,2025-08-12,Notebook,Paris,3,6.73,3,5
+O10480,2025-07-07,Notebook,Lyon,1,6.43,5,1
+O10481,2025-10-11,Backpack,Lille,2,56.5,5,1
+O10482,2025-08-13,Backpack,Nantes,1,57.98,6,2
+O10483,2025-08-05,Notebook,Lille,2,6.54,6,4
+O10484,2025-02-19,Desk lamp,Paris,1,33.96,2,5
+O10485,2025-11-08,Desk lamp,Paris,2,32.83,4,3
+O10486,2025-03-06,Notebook,Lyon,1,6.81,4,4
+O10487,2025-05-12,Water bottle,Lille,4,18.1,,5
+O10488,2025-11-24,Backpack,Paris,1,56.65,3,3
+O10489,2025-06-28,Notebook,Lille,1,6.62,5,5
+O10490,2025-03-09,Desk lamp,Lyon,2,34.17,,2
+O10491,2025-05-15,Water bottle,Paris,2,18.89,4,4
+O10492,2025-05-22,Backpack,Lyon,1,56.06,,3
+O10493,2025-11-16,Notebook,lille ,1,6.53,4,4
+O10494,2025-07-20,Water bottle,Lyon,1,9999,7,3
+O10495,2025-07-03,Notebook,Lyon,1,6.19,5,3
+O10496,2025-03-03,Water bottle,Paris,1,18.16,3,4
+O10497,2025-05-05,Backpack,paris,2,58.91,2,1
+O10498,2025-02-22,Desk lamp,paris,2,33.1,4,4
+O10499,2025-11-04,Water bottle,Paris,1,18.79,3,5
+O10500,2025-06-12,Desk lamp,PARIS ,2,35.35,2,2
+O10501,2025-09-22,Desk lamp,Lille,1,34.78,5,2
+O10502,2025-10-21,Backpack,Paris,1,58.89,2,3
+O10503,2025-02-02,Backpack,paris,2,57.1,3,4
+O10504,2025-06-12,Desk lamp,lille ,2,34.45,3,4
+O10505,2025-01-22,Desk lamp,Paris,1,34.73,3,5
+O10506,2025-12-15,Notebook,Lyon,1,6.74,6,1
+O10507,2025-06-30,Backpack,Nantes,1,59.16,5,4
+O10508,2025-03-22,Notebook,PARIS ,1,6.65,2,5
+O10509,2025-11-02,Water bottle,Lille,1,17.77,4,4
+O10510,2025-08-12,Desk lamp,Paris,1,33.52,3,4
+O10511,2025-06-18,Backpack,lyon,1,55.71,5,4
+O10512,2025-05-18,Notebook,lyon,1,6.47,6,3
+O10513,2025-05-01,Desk lamp,Nantes,1,32.5,7,2
+O10514,2025-11-28,Desk lamp,paris,2,33.13,3,5
+O10515,2025-05-01,Water bottle,lille ,1,17.47,4,4
+O10516,2025-10-27,Water bottle,Paris,1,18.0,3,3
+O10517,2025-04-22,Water bottle,PARIS ,1,18.3,3,5
+O10518,2025-08-05,Desk lamp,lille ,1,33.8,6,5
+O10519,2025-11-28,Water bottle,Lyon,2,17.28,6,2
+O10520,2025-02-15,Desk lamp,Lyon,2,34.4,7,1
+O10521,2025-12-08,Notebook,Paris,1,6.22,3,5
+O10522,2025-12-23,Water bottle,Paris,2,18.28,3,5
+O10523,2025-05-20,Desk lamp,PARIS ,1,34.5,1,2
+O10524,2025-07-16,Notebook,Lille,1,6.42,5,1
+O10525,2025-10-20,Backpack,Paris,2,58.05,4,5
+O10526,2025-06-26,Backpack,Lyon,1,56.58,4,5
+O10527,2025-11-18,Water bottle,Paris,1,18.68,3,4
+O10528,2025-02-22,Backpack,Lyon,2,58.39,6,3
+O10529,2025-02-17,Backpack,Lille,1,56.77,5,4
+O10530,2025-10-08,Backpack,Paris,4,55.48,2,5
+O10531,2025-06-12,Backpack,paris,1,59.44,2,4
+O10532,2025-04-21,Backpack,Paris,1,56.97,3,4
+O10533,2025-06-27,Notebook,Paris,1,6.7,5,4
+O10534,2025-12-17,Notebook,Lille,1,6.43,5,5
+O10535,2025-04-16,Notebook,Lyon,1,6.78,5,5
+O10536,2025-04-29,Backpack,Paris,1,57.28,4,3
+O10537,2025-01-04,Desk lamp,Lyon,1,34.07,4,5
+O10538,2025-02-10,Notebook,Paris,-1,6.25,3,5
+O10539,2025-03-20,Desk lamp,Lyon,2,33.01,6,3
+O10540,2025-03-09,Notebook,Lyon,2,6.79,5,5
+O10541,2025-09-27,Water bottle,Lille,4,18.15,5,4
+O10542,2025-09-04,Backpack,Lyon,4,56.36,5,5
+O10543,2025-12-12,Notebook,Paris,1,6.78,5,3
+O10544,2025-06-04,Water bottle,Paris,2,17.51,4,5
+O10545,2025-07-21,Notebook,Lyon,1,6.8,6,3
+O10546,2025-11-17,Desk lamp,Lille,2,32.38,5,4
+O10547,2025-02-11,Backpack,PARIS ,4,55.35,2,2
+O10548,2025-11-24,Water bottle,Paris,1,17.82,2,4
+O10549,2025-06-03,Notebook,Nantes,1,6.45,6,3
+O10550,2025-11-06,Desk lamp,paris,1,35.53,2,4
+O10551,2025-10-18,Water bottle,Lille,1,17.16,3,4
+O10552,2025-12-13,Desk lamp,Lyon,4,32.63,4,4
+O10553,2025-10-03,Water bottle,Paris,1,17.59,4,5
+O10554,2025-12-28,Desk lamp,Nantes,-1,32.9,6,4
+O10555,2025-08-20,Backpack,Lille,1,59.9,,2
+O10556,2025-03-16,Notebook,Lyon,2,6.25,5,2
+O10557,2025-08-21,Desk lamp,Nantes,3,33.52,4,3
+O10558,2025-09-20,Backpack,PARIS ,2,57.68,3,4
+O10559,2025-07-24,Notebook,Lille,4,6.59,4,5
+O10560,2025-12-16,Desk lamp,lille ,1,33.05,4,5
+O10561,2025-09-23,Backpack,lille ,1,55.26,5,3
+O10562,2025-03-14,Desk lamp,Lyon,1,32.67,4,5
+O10563,2025-08-01,Notebook,Paris,1,6.43,3,4
+O10564,2025-05-12,Desk lamp,Nantes,3,34.85,,5
+O10565,2025-01-11,Backpack,Paris,2,56.78,,5
+O10566,2025-03-21,Water bottle,Paris,2,17.35,4,4
+O10567,2025-06-22,Notebook,paris,2,6.19,3,4
+O10568,2025-09-12,Backpack,Lille,1,60.56,6,2
+O10569,2025-01-01,Desk lamp,PARIS ,1,35.27,2,5
+O10570,2025-08-28,Desk lamp,Paris,2,33.06,4,3
+O10571,2025-11-16,Desk lamp,Nantes,3,33.03,5,1
+O10572,2025-08-21,Notebook,Lille,4,6.42,7,1
+O10573,2025-08-04,Water bottle,paris,1,18.56,2,2
+O10574,2025-01-21,Desk lamp,Paris,1,32.73,4,1
+O10575,2025-02-07,Backpack,Paris,1,57.13,4,2
+O10576,2025-12-10,Notebook,Paris,2,to confirm,4,4
+O10577,2025-04-23,Water bottle,Paris,1,18.25,5,5
+O10578,2025-04-13,Backpack,paris,3,57.99,1,5
+O10579,2025-11-29,Backpack,Lyon,1,59.26,4,5
+O10580,2025-04-17,Water bottle,paris,1,18.73,,5
+O10581,2025-09-29,Desk lamp,Nantes,2,35.35,4,4
+O10582,2025-05-23,Water bottle,Paris,1,17.76,4,5
+O10583,2025-11-07,Backpack,Nantes,2,58.14,4,2
+O10584,2025-05-10,Notebook,Paris,-2,6.7,3,5
+O10585,2025-12-02,Backpack,Nantes,1,55.83,6,3
+O10586,2025-02-05,Notebook,Lille,1,6.71,6,1
+O10587,2025-03-11,Water bottle,Lille,1,17.8,5,1
+O10588,2025-12-18,Notebook,Nantes,1,6.35,6,4
+O10589,2025-01-13,Desk lamp,PARIS ,2,33.89,3,4
+O10590,2025-09-16,Backpack,Lyon,1,58.7,6,3
+O10591,2025-04-25,Backpack,PARIS ,1,56.94,3,5
+O10592,2025-05-21,Backpack,Paris,1,57.4,1,5
+O10593,2025-05-27,Desk lamp,Paris,4,33.09,3,4
+O10594,2025-06-12,Desk lamp,Nantes,3,34.4,,1
+O10595,2025-09-04,Notebook,Lille,1,6.23,5,3
+O10596,2025-07-26,Water bottle,Lille,1,17.89,5,1
+O10597,2025-04-08,Notebook,PARIS ,1,6.24,1,1
+O10598,2025-07-21,Backpack,paris,1,55.85,3,1
+O10599,2025-04-17,Desk lamp,lyon,1,9999,6,2
+O10308,2025-02-23,Backpack,Paris,2,56.94,2,4
+O10548,2025-11-24,Water bottle,Paris,1,17.82,2,4
+O10482,2025-08-13,Backpack,Nantes,1,57.98,6,2
+O10297,2025-07-11,Desk lamp,Lyon,2,32.5,5,3
+O10119,2025-04-26,Backpack,Lille,1,55.69,7,5
+O10537,2025-01-04,Desk lamp,Lyon,1,34.07,4,5
+O10228,2025-07-26,Backpack,Paris,2,60.06,2,3
+O10376,2025-08-04,Backpack,lyon,4,59.97,5,5
+O10024,2025-04-29,Water bottle,Paris,2,18.53,4,2
+O10528,2025-02-22,Backpack,Lyon,2,58.39,6,3
+O10118,2025-01-06,Desk lamp,Paris,1,33.14,5,2
+O10577,2025-04-23,Water bottle,Paris,1,18.25,5,5
+O10499,2025-11-04,Water bottle,Paris,1,18.79,3,5
+O10051,2025-02-14,Water bottle,Nantes,1,17.22,7,4
+O10139,2025-05-22,Desk lamp,Nantes,1,35.48,5,5

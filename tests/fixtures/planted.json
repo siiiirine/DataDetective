@@ -1,0 +1,104 @@
+{
+ "signs": {
+  "items": 529,
+  "wrong": [
+   {
+    "file": "signs/train/crossing/yield-090.jpg",
+    "true": "yield"
+   },
+   {
+    "file": "signs/train/no entry/speed-limit-017.jpg",
+    "true": "speed limit"
+   },
+   {
+    "file": "signs/train/no entry/speed-limit-126.jpg",
+    "true": "speed limit"
+   },
+   {
+    "file": "signs/train/stop/crossing-001.jpg",
+    "true": "crossing"
+   },
+   {
+    "file": "signs/train/stop/crossing-047.jpg",
+    "true": "crossing"
+   },
+   {
+    "file": "signs/train/stop/crossing-056.jpg",
+    "true": "crossing"
+   },
+   {
+    "file": "signs/train/stop/crossing-075.jpg",
+    "true": "crossing"
+   }
+  ],
+  "copies": [
+   [
+    "signs/train/speed limit/speed-limit-102.jpg",
+    "signs/test/speed limit/again-0.jpg"
+   ],
+   [
+    "signs/train/no entry/no-entry-020.jpg",
+    "signs/test/no entry/again-1.jpg"
+   ],
+   [
+    "signs/train/yield/yield-023.jpg",
+    "signs/test/yield/again-2.jpg"
+   ],
+   [
+    "signs/train/speed limit/speed-limit-046.jpg",
+    "signs/test/speed limit/again-3.jpg"
+   ],
+   [
+    "signs/train/stop/stop-003.jpg",
+    "signs/test/stop/again-4.jpg"
+   ],
+   [
+    "signs/train/speed limit/speed-limit-030.jpg",
+    "signs/test/speed limit/again-5.jpg"
+   ],
+   [
+    "signs/train/yield/yield-042.jpg",
+    "signs/test/yield/again-6.jpg"
+   ],
+   [
+    "signs/train/speed limit/speed-limit-050.jpg",
+    "signs/test/speed limit/again-7.jpg"
+   ]
+  ],
+  "unreadable": [
+   "signs/train/stop/broken.jpg"
+  ],
+  "blank": [
+   "signs/train/yield/blank.jpg"
+  ]
+ },
+ "gestures": {
+  "items": 480,
+  "wrong": {
+   "22": "push",
+   "101": "circle",
+   "230": "push",
+   "311": "shake"
+  },
+  "copies": [
+   [
+    5,
+    400
+   ],
+   [
+    77,
+    431
+   ],
+   [
+    203,
+    466
+   ]
+  ],
+  "missing": [
+   60
+  ],
+  "constant": [
+   150
+  ]
+ }
+}

@@ -1,0 +1,945 @@
+town population,tv news days,party,age,education,income bracket,vote
+0,7,strong Republican,36,3 high school,1,Dole
+190000,1,weak Democrat,20,4 some college,1,Clinton
+31000,7,weak Democrat,24,6 master's degree,1,Clinton
+83000,4,weak Democrat,28,6 master's degree,1,Clinton
+640000,7,strong Democrat,68,6 master's degree,1,Clinton
+110000,3,weak Democrat,21,4 some college,1,Clinton
+100000,7,weak Democrat,77,4 some college,1,Clinton
+31000,1,leans Republican,21,4 some college,1,Clinton
+180000,7,independent,31,4 some college,1,Clinton
+2800000,0,strong Democrat,39,3 high school,1,Clinton
+1600000,0,leans Republican,26,2 some high school,1,Clinton
+330000,5,weak Democrat,31,4 some college,1,Clinton
+190000,2,weak Republican,22,4 some college,1,Dole
+100000,7,strong Democrat,42,5 college degree,1,Clinton
+1000000,7,strong Democrat,74,1 grade school,1,Clinton
+0,7,strong Democrat,62,3 high school,1,Clinton
+130000,7,weak Democrat,58,3 high school,1,Clinton
+5000,5,weak Democrat,24,6 master's degree,1,Clinton
+33000,7,weak Republican,51,4 some college,1,Dole
+19000,2,strong Democrat,36,3 high school,2,Clinton
+74000,7,leans Democrat,88,2 some high school,2,Clinton
+190000,0,leans Democrat,20,4 some college,2,Clinton
+12000,3,leans Democrat,27,3 high school,2,Clinton
+0,7,strong Republican,44,4 some college,2,Dole
+19000,0,weak Democrat,45,3 high school,2,Clinton
+0,2,weak Democrat,21,4 some college,2,Clinton
+390000,5,weak Democrat,40,5 college degree,2,Clinton
+40000,7,strong Democrat,40,6 master's degree,2,Clinton
+3000,3,weak Democrat,48,3 high school,2,Clinton
+450000,3,strong Democrat,34,3 high school,2,Clinton
+350000,0,leans Democrat,26,2 some high school,2,Clinton
+64000,3,weak Democrat,60,2 some high school,3,Clinton
+3000,0,strong Democrat,32,3 high school,3,Clinton
+0,1,weak Democrat,31,3 high school,3,Clinton
+640000,7,leans Republican,33,3 high school,3,Dole
+0,7,strong Democrat,57,3 high school,3,Clinton
+12000,7,weak Democrat,84,3 high school,3,Clinton
+62000,6,weak Republican,75,3 high school,3,Dole
+31000,2,strong Republican,19,4 some college,3,Dole
+0,1,weak Democrat,47,6 master's degree,3,Clinton
+180000,6,strong Democrat,51,2 some high school,3,Clinton
+640000,3,weak Republican,40,3 high school,3,Clinton
+110000,0,weak Democrat,22,6 master's degree,3,Clinton
+100000,1,strong Republican,35,2 some high school,3,Clinton
+100000,7,leans Democrat,43,5 college degree,3,Clinton
+11000,3,leans Democrat,76,6 master's degree,3,Clinton
+0,7,strong Republican,45,3 high school,3,Dole
+4000,7,strong Democrat,88,2 some high school,3,Clinton
+35000,6,weak Democrat,46,3 high school,4,Clinton
+0,1,leans Democrat,22,6 master's degree,4,Clinton
+0,7,weak Republican,68,3 high school,4,Dole
+0,2,weak Republican,38,3 high school,4,Dole
+33000,7,independent,69,2 some high school,4,Clinton
+270000,2,strong Democrat,67,3 high school,4,Clinton
+45000,7,strong Democrat,88,4 some college,4,Clinton
+40000,3,weak Republican,68,3 high school,4,Dole
+6000,1,leans Democrat,76,3 high school,4,Dole
+2000,7,strong Democrat,72,2 some high school,4,Clinton
+0,0,strong Republican,37,6 master's degree,4,Dole
+35000,3,strong Democrat,69,3 high school,4,Clinton
+83000,0,strong Democrat,33,6 master's degree,4,Clinton
+3500000,7,strong Democrat,34,4 some college,4,Clinton
+100000,2,leans Democrat,30,3 high school,4,Clinton
+350000,2,weak Democrat,19,3 high school,4,Clinton
+100000,3,strong Democrat,44,3 high school,4,Clinton
+67000,1,weak Democrat,64,3 high school,4,Clinton
+30000,5,strong Democrat,37,4 some college,4,Clinton
+0,7,leans Republican,31,5 college degree,5,Dole
+0,0,leans Republican,88,4 some college,5,Dole
+6000,7,strong Republican,77,4 some college,5,Dole
+350000,1,weak Republican,30,6 master's degree,5,Clinton
+400000,1,weak Democrat,32,4 some college,5,Clinton
+15000,7,strong Republican,59,1 grade school,5,Dole
+0,0,independent,47,4 some college,5,Clinton
+3000,2,weak Democrat,22,3 high school,5,Clinton
+22000,5,leans Democrat,55,3 high school,5,Clinton
+64000,2,strong Democrat,24,2 some high school,5,Clinton
+32000,5,weak Democrat,65,1 grade school,5,Clinton
+390000,7,leans Democrat,24,3 high school,5,Clinton
+0,7,independent,30,3 high school,5,Clinton
+0,7,independent,73,3 high school,5,Clinton
+59000,5,weak Democrat,73,5 college degree,5,Clinton
+0,6,leans Democrat,91,1 grade school,5,Clinton
+35000,7,strong Democrat,71,2 some high school,5,Clinton
+0,2,leans Republican,34,4 some college,5,Dole
+170000,7,strong Democrat,48,2 some high school,6,Clinton
+12000,1,weak Republican,42,4 some college,6,Dole
+40000,4,strong Democrat,72,2 some high school,6,Clinton
+31000,2,strong Republican,20,4 some college,6,Dole
+31000,7,strong Democrat,22,4 some college,6,Clinton
+1600000,1,weak Democrat,24,6 master's degree,6,Clinton
+1000,1,leans Democrat,39,6 master's degree,6,Clinton
+4000,7,strong Republican,83,5 college degree,6,Dole
+190000,0,strong Republican,39,3 high school,6,Dole
+53000,3,weak Democrat,33,5 college degree,6,Clinton
+31000,7,weak Democrat,53,3 high school,6,Dole
+16000,7,weak Republican,82,3 high school,6,Dole
+33000,5,strong Republican,82,3 high school,6,Dole
+0,3,weak Republican,47,6 master's degree,7,Dole
+0,3,leans Republican,68,3 high school,7,Clinton
+0,7,strong Democrat,84,6 master's degree,7,Clinton
+27000,2,weak Republican,35,5 college degree,7,Dole
+84000,7,weak Democrat,67,2 some high school,7,Clinton
+22000,3,leans Republican,33,2 some high school,7,Dole
+0,3,strong Democrat,49,7 doctorate,7,Clinton
+3500000,0,strong Democrat,91,1 grade school,7,Clinton
+390000,7,weak Democrat,43,3 high school,7,Clinton
+0,7,strong Republican,65,4 some college,7,Clinton
+16000,7,strong Democrat,69,3 high school,7,Clinton
+200000,0,weak Democrat,56,4 some college,8,Clinton
+640000,0,strong Democrat,24,6 master's degree,8,Clinton
+0,7,strong Democrat,77,3 high school,8,Clinton
+45000,7,strong Democrat,74,3 high school,8,Clinton
+12000,0,strong Republican,25,6 master's degree,8,Dole
+20000,7,leans Republican,85,1 grade school,8,Dole
+7300000,5,independent,21,2 some high school,8,Clinton
+64000,7,strong Democrat,24,4 some college,8,Clinton
+13000,7,leans Republican,73,4 some college,8,Clinton
+190000,0,leans Democrat,37,3 high school,8,Clinton
+9000,4,leans Democrat,35,4 some college,8,Clinton
+0,7,strong Democrat,47,3 high school,8,Clinton
+170000,2,strong Republican,21,3 high school,8,Dole
+640000,7,strong Democrat,55,5 college degree,8,Clinton
+9000,4,strong Republican,30,6 master's degree,8,Dole
+0,4,leans Republican,76,7 doctorate,8,Dole
+7300000,5,independent,36,4 some college,8,Clinton
+2800000,0,strong Democrat,38,3 high school,9,Clinton
+0,7,strong Democrat,67,3 high school,9,Clinton
+30000,7,strong Republican,70,2 some high school,9,Dole
+44000,7,leans Democrat,78,4 some college,9,Clinton
+7300000,1,independent,27,6 master's degree,9,Clinton
+330000,4,weak Democrat,51,4 some college,9,Clinton
+3000,0,weak Republican,33,4 some college,9,Clinton
+51000,2,strong Republican,80,6 master's degree,9,Dole
+29000,5,weak Democrat,79,1 grade school,9,Clinton
+630000,2,leans Republican,66,1 grade school,9,Dole
+170000,0,strong Democrat,32,3 high school,10,Clinton
+33000,7,strong Democrat,70,2 some high school,10,Clinton
+0,3,independent,42,3 high school,10,Clinton
+9000,5,weak Republican,73,4 some college,10,Dole
+22000,4,strong Democrat,87,2 some high school,10,Clinton
+100000,0,weak Democrat,30,5 college degree,10,Clinton
+2000,2,independent,52,3 high school,10,Clinton
+0,6,weak Democrat,62,4 some college,10,Clinton
+50000,7,strong Democrat,67,3 high school,10,Clinton
+15000,4,leans Republican,37,6 master's degree,10,Clinton
+3000,4,strong Democrat,37,4 some college,10,Clinton
+720000,5,weak Democrat,64,6 master's degree,10,Clinton
+640000,7,strong Democrat,34,3 high school,10,Clinton
+5000,7,strong Democrat,70,3 high school,10,Clinton
+24000,2,strong Republican,31,5 college degree,10,Dole
+22000,7,strong Democrat,29,6 master's degree,11,Clinton
+55000,7,weak Democrat,71,2 some high school,11,Clinton
+0,2,strong Democrat,67,1 grade school,11,Clinton
+1600000,5,strong Democrat,41,7 doctorate,11,Clinton
+170000,6,strong Democrat,49,6 master's degree,11,Clinton
+1000000,7,strong Democrat,42,5 college degree,11,Clinton
+63000,0,strong Democrat,78,2 some high school,11,Clinton
+110000,0,weak Democrat,24,3 high school,11,Clinton
+16000,7,weak Democrat,29,3 high school,11,Clinton
+100000,3,weak Republican,39,5 college degree,11,Dole
+7300000,3,weak Democrat,19,4 some college,11,Clinton
+22000,2,weak Democrat,32,5 college degree,11,Clinton
+71000,3,weak Republican,69,3 high school,11,Dole
+900000,4,weak Republican,83,3 high school,11,Dole
+35000,7,leans Republican,76,2 some high school,11,Dole
+2000,7,strong Democrat,62,2 some high school,11,Clinton
+83000,2,strong Democrat,47,7 doctorate,11,Clinton
+370000,5,strong Democrat,35,3 high school,11,Clinton
+12000,0,leans Republican,23,3 high school,11,Clinton
+370000,7,weak Democrat,79,4 some college,11,Clinton
+100000,7,weak Republican,64,5 college degree,11,Dole
+470000,7,weak Republican,70,4 some college,11,Dole
+22000,7,strong Republican,87,5 college degree,11,Dole
+2800000,0,strong Democrat,28,2 some high school,12,Clinton
+47000,5,weak Democrat,58,3 high school,12,Clinton
+900000,5,weak Democrat,85,2 some high school,12,Clinton
+330000,7,strong Democrat,62,3 high school,12,Clinton
+84000,0,weak Democrat,26,6 master's degree,12,Clinton
+0,0,weak Republican,28,3 high school,12,Dole
+33000,3,strong Republican,88,2 some high school,12,Dole
+53000,7,strong Democrat,57,6 master's degree,12,Clinton
+8000,7,strong Democrat,78,3 high school,12,Clinton
+2000,7,strong Democrat,56,3 high school,12,Clinton
+0,0,independent,46,5 college degree,12,Clinton
+0,2,weak Republican,20,3 high school,12,Dole
+0,0,weak Democrat,24,4 some college,12,Clinton
+0,7,leans Democrat,72,4 some college,12,Clinton
+15000,7,weak Democrat,51,4 some college,12,Clinton
+900000,0,strong Republican,34,6 master's degree,12,Dole
+30000,2,weak Democrat,21,4 some college,12,Clinton
+0,7,leans Democrat,74,7 doctorate,12,Clinton
+170000,3,weak Democrat,48,1 grade school,12,Clinton
+900000,2,weak Republican,28,3 high school,12,Clinton
+0,6,weak Republican,38,2 some high school,12,Dole
+1600000,7,strong Democrat,70,3 high school,12,Clinton
+0,7,strong Democrat,72,2 some high school,12,Clinton
+2800000,0,strong Democrat,41,3 high school,12,Clinton
+110000,5,weak Democrat,50,7 doctorate,12,Clinton
+1000,7,weak Republican,73,3 high school,12,Dole
+3000,5,strong Democrat,79,6 master's degree,12,Clinton
+0,4,weak Republican,76,2 some high school,12,Dole
+22000,0,weak Republican,62,5 college degree,12,Dole
+63000,3,strong Republican,30,6 master's degree,12,Dole
+290000,0,weak Republican,35,4 some college,12,Dole
+2000,7,weak Democrat,66,4 some college,12,Clinton
+40000,0,strong Democrat,35,4 some college,12,Clinton
+67000,0,strong Republican,57,6 master's degree,12,Dole
+0,5,weak Republican,37,5 college degree,12,Dole
+470000,7,weak Democrat,61,3 high school,13,Clinton
+0,7,strong Republican,56,3 high school,13,Dole
+4000,6,weak Democrat,53,3 high school,13,Clinton
+20000,0,leans Democrat,24,6 master's degree,13,Dole
+2800000,7,weak Republican,74,3 high school,13,Dole
+0,0,weak Democrat,36,3 high school,13,Clinton
+1000,0,weak Republican,30,5 college degree,13,Dole
+640000,0,weak Democrat,55,2 some high school,13,Clinton
+170000,3,leans Democrat,35,6 master's degree,13,Clinton
+270000,2,strong Democrat,26,4 some college,13,Clinton
+390000,0,leans Democrat,25,4 some college,13,Clinton
+16000,2,independent,27,3 high school,13,Clinton
+11000,7,weak Republican,66,3 high school,13,Dole
+0,1,leans Democrat,39,2 some high school,13,Clinton
+270000,7,leans Democrat,58,5 college degree,13,Clinton
+170000,2,strong Democrat,53,3 high school,13,Dole
+900000,7,strong Democrat,76,3 high school,13,Clinton
+270000,7,weak Democrat,51,3 high school,13,Clinton
+0,7,strong Democrat,70,2 some high school,13,Clinton
+350000,3,strong Republican,68,4 some college,13,Dole
+0,0,leans Democrat,32,3 high school,13,Dole
+6000,0,weak Republican,55,3 high school,13,Clinton
+290000,7,strong Democrat,52,4 some college,13,Clinton
+630000,7,leans Republican,73,2 some high school,13,Dole
+900000,0,strong Democrat,42,2 some high school,13,Clinton
+31000,2,leans Republican,23,5 college degree,13,Dole
+1600000,5,strong Democrat,30,7 doctorate,14,Clinton
+71000,7,strong Democrat,68,4 some college,14,Clinton
+200000,7,leans Democrat,68,3 high school,14,Clinton
+0,0,independent,68,6 master's degree,14,Clinton
+30000,5,strong Democrat,38,5 college degree,14,Clinton
+10000,1,leans Democrat,74,3 high school,14,Clinton
+0,7,strong Democrat,59,2 some high school,14,Clinton
+900000,2,leans Democrat,73,2 some high school,14,Clinton
+71000,7,strong Democrat,79,3 high school,14,Clinton
+22000,3,weak Republican,28,4 some college,14,Dole
+0,7,strong Republican,50,3 high school,14,Dole
+0,4,weak Democrat,36,4 some college,14,Clinton
+0,3,strong Republican,50,3 high school,14,Dole
+0,1,strong Republican,61,3 high school,14,Dole
+7300000,3,strong Democrat,37,4 some college,14,Clinton
+83000,0,strong Democrat,29,6 master's degree,14,Clinton
+93000,7,strong Democrat,39,4 some college,14,Clinton
+0,7,leans Democrat,83,6 master's degree,14,Dole
+51000,7,leans Republican,68,6 master's degree,14,Dole
+31000,2,strong Republican,25,4 some college,14,Dole
+93000,2,weak Democrat,41,6 master's degree,14,Clinton
+0,7,weak Democrat,67,3 high school,14,Clinton
+0,3,leans Republican,36,6 master's degree,14,Dole
+31000,4,leans Republican,66,4 some college,14,Dole
+900000,1,weak Democrat,55,4 some college,14,Clinton
+0,4,leans Democrat,42,5 college degree,14,Clinton
+2000,7,weak Republican,42,3 high school,14,Dole
+110000,3,weak Democrat,36,3 high school,14,Clinton
+63000,1,leans Republican,53,5 college degree,14,Dole
+900000,0,weak Democrat,36,5 college degree,14,Clinton
+31000,3,leans Democrat,29,7 doctorate,14,Clinton
+510000,1,strong Democrat,31,3 high school,14,Clinton
+270000,2,weak Democrat,43,6 master's degree,14,Clinton
+9000,3,weak Democrat,33,6 master's degree,14,Clinton
+3000,1,strong Democrat,63,3 high school,14,Clinton
+29000,1,leans Democrat,25,5 college degree,14,Clinton
+45000,2,strong Democrat,72,4 some college,14,Clinton
+83000,5,weak Democrat,40,4 some college,14,Clinton
+22000,7,leans Democrat,27,6 master's degree,14,Clinton
+15000,3,leans Democrat,26,4 some college,15,Clinton
+110000,7,strong Republican,67,3 high school,15,Dole
+8000,0,weak Democrat,21,3 high school,15,Clinton
+11000,5,strong Republican,27,7 doctorate,15,Dole
+56000,4,strong Democrat,78,6 master's degree,15,Dole
+8000,3,weak Democrat,32,3 high school,15,Clinton
+100000,5,weak Democrat,68,4 some college,15,Clinton
+900000,7,weak Republican,76,4 some college,15,Clinton
+67000,7,strong Democrat,33,5 college degree,15,Clinton
+35000,4,leans Republican,38,2 some high school,15,Dole
+35000,3,weak Democrat,49,7 doctorate,15,Clinton
+22000,0,weak Republican,61,4 some college,15,Dole
+110000,7,leans Republican,57,3 high school,15,Dole
+12000,0,leans Democrat,20,3 high school,15,Clinton
+7300000,7,leans Republican,63,6 master's degree,15,Dole
+0,0,leans Republican,53,3 high school,15,Dole
+19000,5,weak Republican,35,4 some college,15,Dole
+470000,3,strong Democrat,39,3 high school,15,Clinton
+4000,3,leans Republican,48,3 high school,15,Dole
+640000,4,leans Republican,62,3 high school,15,Dole
+640000,2,weak Democrat,30,5 college degree,15,Clinton
+200000,7,strong Republican,26,6 master's degree,15,Dole
+0,7,weak Republican,74,6 master's degree,15,Dole
+29000,4,leans Democrat,37,5 college degree,15,Clinton
+330000,2,weak Democrat,43,5 college degree,15,Clinton
+19000,5,strong Republican,68,3 high school,15,Dole
+1000,7,weak Republican,73,5 college degree,15,Dole
+110000,5,strong Republican,60,7 doctorate,15,Dole
+0,7,weak Democrat,35,3 high school,15,Clinton
+350000,4,strong Democrat,29,6 master's degree,15,Clinton
+2000,5,weak Democrat,25,6 master's degree,15,Clinton
+0,7,strong Democrat,25,7 doctorate,15,Clinton
+7000,4,strong Democrat,70,6 master's degree,15,Clinton
+71000,1,strong Republican,41,3 high school,15,Dole
+53000,0,weak Democrat,37,6 master's degree,15,Clinton
+0,0,strong Republican,39,5 college degree,15,Dole
+2000,6,strong Democrat,35,4 some college,15,Clinton
+190000,4,strong Democrat,62,7 doctorate,15,Clinton
+31000,0,weak Democrat,30,7 doctorate,15,Clinton
+16000,7,strong Democrat,74,4 some college,15,Clinton
+22000,7,weak Republican,47,3 high school,15,Clinton
+3000,4,weak Democrat,43,6 master's degree,15,Clinton
+0,6,weak Republican,64,2 some high school,15,Dole
+0,7,leans Democrat,75,4 some college,15,Dole
+67000,3,weak Democrat,27,6 master's degree,15,Clinton
+40000,7,strong Democrat,21,3 high school,15,Clinton
+74000,4,weak Democrat,70,2 some high school,15,Clinton
+3000,6,weak Republican,67,3 high school,15,Dole
+140000,7,strong Republican,82,5 college degree,15,Clinton
+14000,0,strong Democrat,40,6 master's degree,15,Clinton
+110000,0,weak Republican,26,4 some college,15,Dole
+35000,3,weak Democrat,29,6 master's degree,15,Clinton
+0,1,leans Democrat,28,6 master's degree,15,Clinton
+310000,7,weak Republican,65,3 high school,15,Clinton
+900000,2,weak Democrat,25,3 high school,15,Clinton
+0,7,weak Democrat,65,2 some high school,15,Clinton
+11000,4,weak Republican,38,5 college degree,15,Dole
+0,2,weak Republican,72,7 doctorate,15,Dole
+270000,7,weak Democrat,67,3 high school,15,Clinton
+51000,7,strong Democrat,74,3 high school,15,Clinton
+11000,5,leans Democrat,71,6 master's degree,15,Clinton
+2000,0,strong Democrat,47,3 high school,15,Clinton
+20000,7,weak Democrat,69,1 grade school,15,Clinton
+31000,3,weak Democrat,29,6 master's degree,15,Clinton
+2000,0,strong Republican,34,3 high school,15,Dole
+5000,3,strong Democrat,43,4 some college,15,Clinton
+22000,7,strong Democrat,30,3 high school,15,Clinton
+0,7,strong Democrat,76,2 some high school,15,Clinton
+27000,0,weak Democrat,26,5 college degree,16,Clinton
+7000,7,leans Democrat,76,5 college degree,16,Clinton
+0,0,weak Democrat,42,7 doctorate,16,Clinton
+0,4,weak Republican,33,3 high school,16,Dole
+0,1,weak Republican,25,3 high school,16,Dole
+2800000,0,strong Democrat,51,4 some college,16,Clinton
+0,4,leans Republican,57,3 high school,16,Dole
+22000,1,strong Republican,21,4 some college,16,Dole
+9000,7,weak Republican,79,7 doctorate,16,Dole
+0,1,weak Republican,35,5 college degree,16,Dole
+9000,5,leans Republican,57,6 master's degree,16,Dole
+0,1,weak Republican,32,6 master's degree,16,Clinton
+37000,5,leans Democrat,51,6 master's degree,16,Clinton
+23000,0,strong Republican,62,7 doctorate,16,Dole
+0,4,weak Republican,48,4 some college,16,Dole
+0,7,strong Republican,39,3 high school,16,Dole
+0,5,weak Republican,26,6 master's degree,16,Dole
+40000,0,weak Democrat,38,3 high school,16,Dole
+0,5,strong Democrat,50,4 some college,16,Clinton
+9000,2,leans Republican,33,3 high school,16,Dole
+15000,5,leans Democrat,36,3 high school,16,Clinton
+640000,5,strong Democrat,24,6 master's degree,16,Clinton
+0,4,strong Democrat,25,5 college degree,16,Clinton
+0,7,strong Democrat,62,3 high school,16,Clinton
+0,2,strong Republican,33,3 high school,16,Dole
+0,7,strong Republican,53,6 master's degree,16,Dole
+22000,7,strong Republican,68,6 master's degree,16,Dole
+22000,7,weak Democrat,68,3 high school,16,Clinton
+10000,1,weak Republican,38,3 high school,16,Dole
+29000,1,strong Democrat,58,1 grade school,16,Clinton
+170000,7,weak Republican,34,6 master's degree,16,Dole
+4000,2,weak Democrat,58,2 some high school,16,Clinton
+11000,0,weak Democrat,35,5 college degree,16,Clinton
+31000,3,strong Republican,42,6 master's degree,16,Dole
+0,7,strong Democrat,54,3 high school,16,Clinton
+0,7,strong Republican,69,3 high school,16,Dole
+360000,2,strong Democrat,35,4 some college,16,Clinton
+0,7,strong Republican,66,4 some college,16,Dole
+900000,2,strong Democrat,58,3 high school,16,Clinton
+51000,5,weak Democrat,41,3 high school,16,Clinton
+0,2,leans Republican,35,6 master's degree,16,Clinton
+110000,0,weak Democrat,40,7 doctorate,16,Clinton
+1000,7,strong Democrat,53,1 grade school,16,Clinton
+8000,5,weak Republican,67,6 master's degree,16,Dole
+5000,5,strong Democrat,32,5 college degree,16,Clinton
+87000,4,strong Democrat,41,4 some college,16,Clinton
+3000,1,weak Democrat,43,7 doctorate,16,Clinton
+51000,1,strong Democrat,65,2 some high school,16,Clinton
+350000,7,strong Democrat,60,5 college degree,16,Clinton
+3000,7,strong Democrat,77,6 master's degree,16,Clinton
+630000,0,weak Democrat,35,4 some college,16,Clinton
+180000,4,weak Democrat,48,4 some college,16,Clinton
+0,0,strong Republican,52,3 high school,16,Dole
+35000,7,leans Democrat,43,7 doctorate,16,Clinton
+0,7,strong Republican,43,5 college degree,16,Dole
+0,7,strong Republican,67,4 some college,16,Dole
+6000,1,strong Democrat,56,3 high school,16,Clinton
+7300000,2,strong Democrat,62,4 some college,16,Clinton
+2000,1,strong Democrat,62,3 high school,16,Clinton
+35000,3,weak Democrat,22,6 master's degree,16,Clinton
+0,0,weak Democrat,21,5 college degree,16,Clinton
+45000,3,strong Republican,34,3 high school,16,Dole
+0,7,strong Democrat,70,3 high school,16,Clinton
+5000,1,leans Democrat,50,3 high school,16,Clinton
+35000,5,strong Republican,42,4 some college,16,Dole
+900000,5,strong Republican,73,3 high school,16,Dole
+35000,2,strong Democrat,57,7 doctorate,16,Clinton
+0,7,strong Republican,40,6 master's degree,16,Dole
+0,2,strong Republican,58,6 master's degree,16,Dole
+11000,7,weak Democrat,62,3 high school,16,Clinton
+40000,1,weak Democrat,44,3 high school,17,Clinton
+0,3,strong Republican,30,6 master's degree,17,Clinton
+23000,7,strong Democrat,76,5 college degree,17,Clinton
+270000,3,weak Democrat,50,4 some college,17,Clinton
+9000,1,weak Republican,41,4 some college,17,Dole
+0,6,strong Republican,77,3 high school,17,Dole
+0,3,strong Republican,35,6 master's degree,17,Dole
+0,7,independent,39,4 some college,17,Clinton
+2000,0,leans Republican,72,3 high school,17,Dole
+0,2,strong Republican,42,7 doctorate,17,Dole
+16000,7,weak Republican,85,2 some high school,17,Dole
+7300000,0,independent,79,4 some college,17,Clinton
+0,5,strong Democrat,39,4 some college,17,Clinton
+23000,4,strong Republican,58,6 master's degree,17,Dole
+42000,0,weak Republican,27,6 master's degree,17,Dole
+2000,4,weak Democrat,43,5 college degree,17,Clinton
+0,0,strong Democrat,58,4 some college,17,Clinton
+42000,7,leans Republican,28,7 doctorate,17,Dole
+470000,2,weak Republican,27,6 master's degree,17,Clinton
+42000,0,leans Democrat,40,3 high school,17,Clinton
+0,5,strong Democrat,43,6 master's degree,17,Clinton
+40000,7,weak Republican,64,3 high school,17,Dole
+180000,7,strong Democrat,39,6 master's degree,17,Clinton
+110000,7,leans Republican,76,4 some college,17,Dole
+140000,5,strong Democrat,64,5 college degree,17,Clinton
+0,4,leans Democrat,28,4 some college,17,Clinton
+0,2,weak Democrat,45,3 high school,17,Clinton
+190000,1,strong Republican,22,3 high school,17,Dole
+35000,1,weak Democrat,27,6 master's degree,17,Clinton
+45000,0,strong Democrat,31,4 some college,17,Clinton
+170000,1,strong Democrat,34,6 master's degree,17,Clinton
+0,4,strong Democrat,30,4 some college,17,Clinton
+0,2,strong Republican,64,3 high school,17,Dole
+35000,0,leans Republican,36,6 master's degree,17,Dole
+5000,7,leans Republican,31,2 some high school,17,Dole
+350000,1,weak Republican,37,3 high school,17,Dole
+4000,0,weak Democrat,48,3 high school,17,Clinton
+70000,0,independent,41,3 high school,17,Clinton
+8000,2,weak Republican,25,4 some college,17,Dole
+12000,5,strong Republican,82,3 high school,17,Dole
+5000,1,leans Republican,36,7 doctorate,17,Dole
+0,7,weak Democrat,47,3 high school,17,Dole
+16000,6,strong Democrat,67,4 some college,17,Clinton
+0,0,weak Republican,24,4 some college,17,Dole
+9000,0,weak Republican,33,6 master's degree,17,Dole
+14000,7,weak Democrat,59,4 some college,17,Dole
+22000,7,strong Republican,71,4 some college,17,Dole
+0,7,strong Republican,36,3 high school,17,Dole
+1000,3,strong Democrat,41,3 high school,17,Clinton
+1600000,5,strong Republican,38,6 master's degree,17,Dole
+7300000,1,strong Republican,32,3 high school,17,Dole
+19000,0,weak Democrat,32,4 some college,17,Clinton
+9000,6,strong Democrat,75,6 master's degree,17,Clinton
+0,7,leans Republican,52,3 high school,17,Dole
+1600000,5,strong Democrat,29,7 doctorate,17,Clinton
+12000,7,strong Democrat,71,3 high school,17,Clinton
+1000,0,leans Democrat,33,6 master's degree,17,Clinton
+0,3,leans Democrat,67,7 doctorate,17,Clinton
+0,2,strong Republican,49,4 some college,17,Dole
+0,0,weak Democrat,31,7 doctorate,17,Clinton
+9000,7,weak Democrat,53,2 some high school,17,Clinton
+0,3,strong Democrat,35,7 doctorate,17,Clinton
+170000,7,strong Republican,49,7 doctorate,18,Dole
+3000,7,strong Democrat,74,3 high school,18,Clinton
+14000,0,strong Republican,29,4 some college,18,Dole
+1000,5,strong Democrat,27,6 master's degree,18,Clinton
+23000,5,weak Republican,70,4 some college,18,Clinton
+0,0,strong Republican,43,6 master's degree,18,Dole
+1000,5,leans Democrat,47,7 doctorate,18,Clinton
+0,4,strong Democrat,42,7 doctorate,18,Clinton
+9000,0,strong Republican,41,6 master's degree,18,Dole
+130000,2,strong Republican,37,4 some college,18,Dole
+5000,5,weak Democrat,61,3 high school,18,Clinton
+4000,7,strong Democrat,84,4 some college,18,Clinton
+2800000,7,strong Democrat,46,6 master's degree,18,Clinton
+4000,0,weak Republican,39,7 doctorate,18,Clinton
+6000,7,strong Democrat,53,3 high school,18,Clinton
+4000,7,strong Republican,87,6 master's degree,18,Dole
+84000,2,strong Democrat,51,3 high school,18,Clinton
+0,0,leans Republican,37,5 college degree,18,Dole
+9000,1,leans Republican,37,6 master's degree,18,Dole
+290000,0,strong Republican,40,6 master's degree,18,Dole
+0,3,leans Democrat,46,6 master's degree,18,Clinton
+9000,7,independent,44,3 high school,18,Dole
+0,2,weak Democrat,37,3 high school,18,Clinton
+0,7,leans Democrat,55,7 doctorate,18,Clinton
+22000,0,weak Democrat,40,6 master's degree,18,Dole
+0,5,weak Democrat,42,7 doctorate,18,Clinton
+640000,7,strong Republican,40,3 high school,18,Dole
+10000,0,strong Republican,32,3 high school,18,Dole
+4000,5,leans Republican,58,7 doctorate,18,Dole
+0,2,leans Republican,37,3 high school,18,Dole
+640000,4,weak Republican,51,3 high school,18,Dole
+110000,5,weak Republican,44,5 college degree,18,Clinton
+0,2,strong Democrat,23,2 some high school,18,Clinton
+0,2,strong Republican,38,3 high school,18,Dole
+67000,0,strong Democrat,42,7 doctorate,18,Clinton
+520000,7,leans Republican,60,4 some college,18,Dole
+0,3,weak Democrat,34,4 some college,18,Clinton
+51000,1,strong Republican,49,3 high school,18,Dole
+0,0,leans Republican,40,3 high school,18,Dole
+2800000,7,strong Democrat,23,4 some college,18,Clinton
+110000,2,strong Democrat,47,3 high school,18,Clinton
+7300000,7,strong Democrat,44,5 college degree,18,Clinton
+7300000,5,weak Democrat,37,7 doctorate,18,Dole
+0,2,weak Republican,26,5 college degree,18,Dole
+16000,7,leans Democrat,51,4 some college,18,Clinton
+140000,4,strong Democrat,69,3 high school,18,Clinton
+54000,2,strong Democrat,36,6 master's degree,18,Clinton
+2000,2,leans Democrat,28,4 some college,18,Clinton
+470000,4,weak Republican,40,4 some college,19,Dole
+0,1,weak Republican,45,4 some college,19,Dole
+75000,3,weak Republican,75,6 master's degree,19,Dole
+11000,2,weak Republican,32,6 master's degree,19,Dole
+0,0,weak Democrat,27,3 high school,19,Clinton
+2800000,6,independent,63,6 master's degree,19,Dole
+140000,1,strong Republican,79,7 doctorate,19,Dole
+9000,7,weak Democrat,40,6 master's degree,19,Clinton
+7300000,2,weak Democrat,57,6 master's degree,19,Clinton
+45000,3,weak Democrat,44,6 master's degree,19,Clinton
+1600000,7,strong Republican,78,6 master's degree,19,Dole
+9000,7,weak Republican,58,7 doctorate,19,Clinton
+0,7,weak Democrat,55,3 high school,19,Clinton
+130000,4,leans Democrat,25,6 master's degree,19,Clinton
+9000,0,strong Democrat,27,7 doctorate,19,Clinton
+3500000,3,leans Democrat,21,3 high school,19,Clinton
+0,3,weak Republican,37,4 some college,19,Dole
+0,0,weak Republican,31,3 high school,19,Dole
+35000,7,strong Democrat,85,7 doctorate,19,Clinton
+900000,1,weak Republican,33,3 high school,19,Clinton
+27000,7,independent,63,2 some high school,19,Dole
+900000,7,weak Democrat,51,3 high school,19,Clinton
+0,2,strong Democrat,46,3 high school,19,Clinton
+64000,2,strong Republican,26,5 college degree,19,Dole
+4000,7,strong Democrat,57,6 master's degree,19,Clinton
+0,3,weak Democrat,48,3 high school,19,Dole
+0,2,weak Republican,55,3 high school,19,Dole
+53000,0,weak Democrat,37,5 college degree,19,Clinton
+290000,2,strong Republican,39,3 high school,19,Dole
+15000,2,weak Democrat,24,3 high school,19,Dole
+0,0,strong Republican,30,6 master's degree,19,Dole
+35000,0,weak Democrat,36,7 doctorate,19,Clinton
+0,0,leans Republican,45,3 high school,19,Clinton
+470000,1,leans Democrat,29,3 high school,19,Clinton
+16000,7,weak Republican,41,4 some college,19,Dole
+40000,1,leans Republican,28,5 college degree,19,Dole
+290000,7,strong Democrat,35,4 some college,19,Clinton
+4000,7,strong Democrat,46,4 some college,19,Clinton
+1000,7,weak Democrat,55,4 some college,19,Clinton
+140000,3,strong Republican,65,4 some college,19,Clinton
+110000,1,weak Democrat,22,4 some college,19,Clinton
+0,1,weak Democrat,41,4 some college,19,Clinton
+900000,1,leans Democrat,43,7 doctorate,19,Clinton
+0,2,strong Democrat,49,4 some college,19,Clinton
+0,4,leans Republican,35,7 doctorate,19,Dole
+51000,7,weak Democrat,80,3 high school,19,Clinton
+71000,2,strong Democrat,57,4 some college,19,Clinton
+900000,4,strong Democrat,48,3 high school,19,Clinton
+83000,4,leans Democrat,43,6 master's degree,19,Clinton
+360000,3,strong Democrat,34,4 some college,19,Clinton
+180000,7,strong Democrat,44,5 college degree,19,Clinton
+1000,3,leans Republican,49,6 master's degree,20,Dole
+22000,7,leans Democrat,43,7 doctorate,20,Clinton
+1000,0,strong Republican,39,4 some college,20,Dole
+2000,2,weak Democrat,27,3 high school,20,Clinton
+34000,4,strong Republican,30,6 master's degree,20,Dole
+33000,2,leans Republican,33,6 master's degree,20,Dole
+10000,1,strong Democrat,32,5 college degree,20,Clinton
+290000,7,strong Republican,31,6 master's degree,20,Dole
+0,2,leans Democrat,27,5 college degree,20,Clinton
+76000,3,strong Democrat,36,4 some college,20,Clinton
+20000,7,leans Democrat,45,5 college degree,20,Clinton
+0,5,leans Democrat,51,3 high school,20,Clinton
+0,0,weak Republican,36,4 some college,20,Dole
+0,7,leans Republican,47,7 doctorate,20,Dole
+470000,4,weak Democrat,42,6 master's degree,20,Clinton
+9000,6,strong Republican,70,6 master's degree,20,Dole
+0,0,independent,40,4 some college,20,Clinton
+0,7,strong Democrat,38,3 high school,20,Clinton
+8000,0,leans Republican,29,3 high school,20,Dole
+1000,0,strong Republican,58,3 high school,20,Dole
+1000,7,leans Democrat,28,3 high school,20,Clinton
+7000,1,weak Republican,30,4 some college,20,Dole
+0,3,leans Democrat,48,5 college degree,20,Clinton
+170000,0,strong Republican,35,4 some college,20,Dole
+270000,3,strong Democrat,38,3 high school,20,Clinton
+0,0,leans Republican,56,7 doctorate,20,Dole
+13000,4,weak Republican,62,4 some college,20,Dole
+10000,7,weak Republican,56,4 some college,20,Dole
+22000,0,strong Republican,32,3 high school,20,Dole
+640000,5,weak Democrat,50,5 college degree,20,Clinton
+900000,3,weak Democrat,45,6 master's degree,20,Clinton
+22000,7,strong Democrat,36,6 master's degree,20,Clinton
+62000,1,strong Republican,49,4 some college,20,Dole
+110000,2,strong Republican,31,6 master's degree,20,Dole
+84000,4,leans Democrat,33,7 doctorate,20,Clinton
+0,1,strong Republican,35,4 some college,20,Dole
+13000,2,leans Republican,73,4 some college,20,Dole
+20000,7,strong Republican,54,5 college degree,20,Dole
+0,3,weak Democrat,48,3 high school,20,Clinton
+16000,3,leans Republican,65,4 some college,20,Dole
+6000,7,strong Republican,46,4 some college,20,Clinton
+12000,0,strong Democrat,45,7 doctorate,20,Clinton
+0,7,strong Republican,65,7 doctorate,20,Dole
+0,0,strong Republican,45,6 master's degree,20,Dole
+170000,7,leans Republican,89,7 doctorate,20,Dole
+100000,0,leans Republican,32,4 some college,20,Clinton
+5000,4,weak Democrat,38,4 some college,20,Clinton
+3500000,5,weak Republican,33,4 some college,20,Dole
+71000,4,strong Republican,49,7 doctorate,20,Dole
+4000,7,weak Republican,64,6 master's degree,20,Dole
+7300000,5,weak Democrat,55,4 some college,20,Clinton
+7000,0,weak Democrat,56,7 doctorate,20,Clinton
+290000,4,weak Republican,30,6 master's degree,20,Clinton
+0,0,weak Republican,41,7 doctorate,20,Dole
+0,1,strong Republican,39,5 college degree,20,Dole
+520000,7,leans Republican,34,3 high school,20,Clinton
+430000,5,weak Democrat,53,3 high school,20,Clinton
+9000,2,leans Democrat,40,6 master's degree,20,Clinton
+40000,0,weak Democrat,48,6 master's degree,20,Clinton
+2000,7,weak Republican,59,4 some college,20,Clinton
+75000,7,leans Republican,54,4 some college,20,Dole
+170000,0,weak Democrat,41,6 master's degree,20,Clinton
+170000,1,strong Democrat,41,6 master's degree,20,Clinton
+640000,5,leans Republican,63,7 doctorate,20,Clinton
+2800000,1,leans Republican,39,3 high school,20,Dole
+9000,3,leans Republican,46,3 high school,20,Clinton
+150000,7,strong Democrat,55,3 high school,20,Clinton
+0,7,independent,42,3 high school,20,Dole
+0,7,leans Republican,58,2 some high school,20,Dole
+100000,0,leans Democrat,42,4 some college,20,Clinton
+33000,7,leans Democrat,40,6 master's degree,20,Dole
+310000,7,weak Democrat,56,6 master's degree,20,Dole
+53000,1,leans Democrat,37,4 some college,20,Clinton
+13000,2,leans Democrat,37,6 master's degree,20,Clinton
+290000,6,weak Republican,49,6 master's degree,20,Dole
+310000,7,strong Republican,63,4 some college,20,Dole
+0,7,strong Republican,30,7 doctorate,20,Dole
+54000,7,leans Republican,62,5 college degree,20,Dole
+1600000,0,weak Democrat,30,6 master's degree,20,Clinton
+14000,0,strong Republican,34,6 master's degree,20,Dole
+25000,7,weak Republican,41,4 some college,20,Dole
+45000,0,strong Republican,43,3 high school,20,Dole
+20000,2,leans Republican,33,5 college degree,20,Clinton
+18000,6,weak Republican,67,7 doctorate,20,Dole
+740000,7,strong Democrat,55,5 college degree,20,Dole
+9000,6,strong Democrat,33,5 college degree,20,Clinton
+5000,0,weak Republican,61,4 some college,20,Dole
+7300000,7,leans Republican,45,3 high school,20,Clinton
+81000,7,strong Democrat,34,3 high school,20,Clinton
+190000,1,strong Republican,35,3 high school,20,Dole
+51000,1,leans Democrat,50,6 master's degree,20,Clinton
+7300000,7,strong Democrat,38,4 some college,20,Clinton
+350000,0,weak Republican,56,3 high school,20,Dole
+27000,2,weak Republican,31,3 high school,20,Dole
+33000,5,weak Republican,40,7 doctorate,20,Dole
+50000,4,strong Democrat,44,3 high school,20,Clinton
+1000,7,leans Democrat,39,4 some college,20,Clinton
+11000,1,weak Democrat,45,3 high school,20,Clinton
+51000,5,strong Democrat,72,6 master's degree,20,Clinton
+160000,7,weak Democrat,44,7 doctorate,20,Clinton
+16000,7,strong Democrat,61,7 doctorate,21,Clinton
+110000,6,strong Republican,34,7 doctorate,21,Dole
+110000,4,weak Republican,61,6 master's degree,21,Dole
+13000,6,weak Democrat,67,4 some college,21,Clinton
+220000,7,strong Republican,38,6 master's degree,21,Dole
+470000,7,weak Democrat,50,6 master's degree,21,Clinton
+22000,6,strong Republican,62,4 some college,21,Dole
+9000,2,weak Republican,36,6 master's degree,21,Dole
+22000,3,leans Republican,50,6 master's degree,21,Dole
+190000,2,weak Democrat,30,6 master's degree,21,Clinton
+100000,5,strong Republican,59,5 college degree,21,Dole
+14000,7,strong Democrat,62,6 master's degree,21,Clinton
+0,7,independent,40,4 some college,21,Clinton
+180000,1,strong Republican,30,4 some college,21,Dole
+3000,6,leans Democrat,47,3 high school,21,Clinton
+51000,2,weak Democrat,41,6 master's degree,21,Clinton
+9000,2,strong Republican,35,7 doctorate,21,Dole
+0,7,strong Republican,45,4 some college,21,Dole
+0,2,leans Republican,34,6 master's degree,21,Dole
+71000,2,leans Democrat,55,3 high school,21,Clinton
+290000,1,leans Democrat,37,4 some college,21,Clinton
+45000,3,leans Republican,61,7 doctorate,21,Dole
+0,3,weak Democrat,62,2 some high school,21,Clinton
+26000,1,strong Republican,54,6 master's degree,21,Dole
+87000,3,weak Democrat,33,6 master's degree,21,Clinton
+0,0,weak Democrat,50,6 master's degree,21,Clinton
+630000,0,leans Democrat,37,3 high school,21,Clinton
+50000,5,independent,44,3 high school,21,Dole
+35000,7,independent,78,3 high school,21,Clinton
+180000,7,strong Republican,56,3 high school,21,Clinton
+32000,0,leans Democrat,29,6 master's degree,21,Clinton
+0,7,leans Republican,52,6 master's degree,21,Clinton
+51000,1,weak Democrat,31,3 high school,21,Clinton
+40000,0,strong Republican,34,7 doctorate,21,Dole
+0,2,weak Republican,31,7 doctorate,21,Dole
+0,7,leans Democrat,43,6 master's degree,21,Clinton
+0,1,weak Republican,31,3 high school,21,Dole
+1000,6,strong Republican,63,7 doctorate,21,Dole
+7000,2,leans Republican,38,4 some college,21,Clinton
+0,2,strong Republican,31,5 college degree,21,Dole
+71000,2,strong Democrat,64,3 high school,21,Clinton
+75000,2,weak Republican,55,7 doctorate,21,Clinton
+55000,1,strong Democrat,41,3 high school,21,Clinton
+290000,4,weak Republican,38,4 some college,21,Dole
+88000,4,weak Republican,28,6 master's degree,21,Dole
+0,7,weak Republican,42,5 college degree,21,Dole
+16000,7,weak Democrat,43,4 some college,21,Clinton
+75000,1,weak Republican,37,4 some college,21,Dole
+220000,1,independent,47,5 college degree,21,Clinton
+3000,5,weak Republican,52,7 doctorate,21,Dole
+130000,0,weak Republican,32,4 some college,21,Dole
+0,5,leans Democrat,29,3 high school,21,Clinton
+110000,2,leans Republican,56,3 high school,21,Dole
+12000,7,weak Republican,63,7 doctorate,21,Dole
+180000,3,weak Democrat,35,5 college degree,21,Clinton
+93000,7,independent,36,4 some college,21,Dole
+170000,7,strong Democrat,75,5 college degree,21,Clinton
+31000,5,weak Democrat,48,6 master's degree,21,Clinton
+62000,4,strong Republican,36,5 college degree,21,Dole
+30000,4,leans Democrat,34,6 master's degree,21,Clinton
+66000,7,weak Democrat,35,5 college degree,21,Clinton
+3000,3,strong Republican,50,4 some college,21,Dole
+18000,3,strong Republican,39,7 doctorate,21,Dole
+350000,5,weak Republican,70,7 doctorate,21,Dole
+71000,7,strong Republican,76,3 high school,21,Dole
+3500000,5,weak Republican,35,6 master's degree,21,Dole
+0,0,independent,53,7 doctorate,21,Dole
+360000,6,leans Republican,46,6 master's degree,21,Dole
+81000,2,leans Republican,34,4 some college,21,Dole
+350000,5,weak Republican,69,4 some college,21,Clinton
+190000,1,weak Democrat,32,3 high school,21,Clinton
+0,7,strong Republican,50,2 some high school,21,Dole
+290000,1,strong Republican,35,6 master's degree,21,Dole
+18000,0,strong Republican,67,5 college degree,21,Dole
+11000,3,weak Republican,47,3 high school,21,Clinton
+2000,2,leans Republican,50,6 master's degree,21,Dole
+570000,0,leans Republican,32,3 high school,21,Dole
+310000,3,leans Democrat,58,5 college degree,21,Clinton
+1000,7,strong Democrat,49,7 doctorate,21,Clinton
+0,2,weak Democrat,43,4 some college,21,Dole
+35000,1,weak Republican,24,6 master's degree,21,Dole
+22000,7,leans Democrat,58,7 doctorate,21,Clinton
+2000,1,strong Democrat,43,4 some college,21,Clinton
+0,7,weak Republican,59,3 high school,21,Dole
+0,3,strong Republican,40,5 college degree,21,Dole
+310000,0,strong Democrat,35,4 some college,21,Clinton
+470000,5,weak Democrat,48,4 some college,21,Clinton
+0,4,strong Republican,40,3 high school,21,Dole
+270000,3,strong Democrat,48,3 high school,21,Clinton
+110000,0,strong Democrat,47,7 doctorate,21,Clinton
+50000,3,weak Democrat,23,3 high school,21,Clinton
+0,0,strong Republican,38,3 high school,21,Dole
+3000,7,strong Republican,81,7 doctorate,21,Dole
+31000,5,weak Democrat,48,6 master's degree,21,Clinton
+22000,7,leans Republican,52,3 high school,21,Clinton
+83000,2,independent,24,6 master's degree,21,Dole
+9000,0,weak Democrat,21,5 college degree,21,Clinton
+5000,7,weak Republican,70,6 master's degree,21,Dole
+0,7,strong Republican,24,6 master's degree,21,Dole
+0,7,weak Democrat,57,7 doctorate,21,Clinton
+0,6,leans Republican,37,6 master's degree,21,Clinton
+27000,1,weak Republican,25,5 college degree,21,Clinton
+110000,1,weak Democrat,33,3 high school,21,Clinton
+0,7,strong Democrat,45,3 high school,22,Clinton
+0,3,weak Republican,42,6 master's degree,22,Clinton
+350000,3,leans Democrat,47,6 master's degree,22,Clinton
+0,7,strong Republican,51,7 doctorate,22,Dole
+5000,7,weak Republican,85,2 some high school,22,Clinton
+15000,4,leans Democrat,32,7 doctorate,22,Clinton
+35000,7,leans Democrat,31,7 doctorate,22,Clinton
+0,2,leans Democrat,23,6 master's degree,22,Clinton
+75000,3,strong Democrat,42,6 master's degree,22,Clinton
+0,5,weak Republican,55,6 master's degree,22,Dole
+16000,7,strong Republican,45,6 master's degree,22,Dole
+0,1,strong Republican,35,7 doctorate,22,Dole
+0,0,strong Democrat,45,6 master's degree,22,Clinton
+0,0,leans Democrat,42,3 high school,22,Clinton
+4000,1,weak Republican,37,4 some college,22,Dole
+62000,0,weak Republican,38,3 high school,22,Dole
+0,3,weak Democrat,47,7 doctorate,22,Clinton
+4000,7,leans Democrat,32,6 master's degree,22,Clinton
+56000,2,weak Republican,35,6 master's degree,22,Dole
+2000,6,weak Republican,38,4 some college,22,Dole
+0,0,independent,40,3 high school,22,Clinton
+75000,7,strong Republican,62,6 master's degree,22,Dole
+10000,2,weak Democrat,28,7 doctorate,22,Clinton
+0,6,strong Republican,59,5 college degree,22,Dole
+0,2,strong Democrat,25,6 master's degree,22,Clinton
+220000,2,strong Republican,31,6 master's degree,22,Dole
+0,1,strong Republican,45,4 some college,22,Dole
+75000,0,weak Republican,42,6 master's degree,22,Clinton
+0,3,weak Democrat,56,7 doctorate,22,Clinton
+140000,5,weak Democrat,47,7 doctorate,22,Clinton
+290000,1,weak Republican,38,6 master's degree,22,Dole
+350000,7,leans Democrat,47,6 master's degree,22,Clinton
+55000,1,strong Republican,49,4 some college,22,Dole
+31000,3,leans Democrat,29,7 doctorate,22,Clinton
+17000,7,strong Democrat,57,6 master's degree,22,Clinton
+51000,4,strong Republican,68,3 high school,22,Dole
+140000,7,strong Democrat,76,6 master's degree,22,Clinton
+9000,4,weak Republican,66,6 master's degree,22,Dole
+0,7,leans Republican,59,4 some college,22,Dole
+640000,7,leans Republican,37,7 doctorate,22,Clinton
+32000,2,strong Republican,38,6 master's degree,22,Dole
+5000,7,weak Republican,47,7 doctorate,22,Dole
+8000,1,weak Republican,36,7 doctorate,22,Dole
+18000,0,strong Democrat,45,7 doctorate,22,Clinton
+0,6,weak Republican,39,7 doctorate,22,Dole
+0,1,weak Democrat,34,6 master's degree,22,Clinton
+0,3,strong Democrat,49,4 some college,22,Clinton
+31000,2,weak Republican,36,6 master's degree,22,Dole
+350000,7,strong Republican,81,5 college degree,22,Dole
+20000,1,leans Republican,29,4 some college,22,Dole
+70000,3,strong Democrat,45,6 master's degree,22,Clinton
+31000,3,weak Republican,21,4 some college,22,Dole
+3000,7,strong Republican,33,6 master's degree,22,Dole
+9000,7,leans Democrat,44,3 high school,23,Clinton
+59000,1,leans Republican,52,7 doctorate,23,Clinton
+27000,2,weak Democrat,38,4 some college,23,Clinton
+51000,4,leans Democrat,44,5 college degree,23,Clinton
+9000,7,strong Republican,87,7 doctorate,23,Dole
+0,2,weak Republican,22,3 high school,23,Dole
+88000,0,leans Democrat,32,6 master's degree,23,Dole
+67000,0,leans Republican,69,3 high school,23,Clinton
+29000,2,strong Republican,49,6 master's degree,23,Dole
+5000,0,strong Republican,53,3 high school,23,Dole
+0,0,weak Republican,44,6 master's degree,23,Dole
+900000,1,weak Republican,34,6 master's degree,23,Dole
+18000,1,weak Republican,55,7 doctorate,23,Dole
+190000,2,strong Democrat,35,6 master's degree,23,Clinton
+2000,7,independent,55,3 high school,23,Clinton
+5000,3,weak Republican,27,6 master's degree,23,Dole
+56000,3,weak Democrat,26,6 master's degree,23,Clinton
+75000,7,weak Republican,54,6 master's degree,23,Clinton
+56000,0,weak Republican,42,4 some college,23,Dole
+0,5,strong Republican,57,7 doctorate,23,Dole
+0,0,strong Republican,54,6 master's degree,23,Dole
+75000,6,strong Republican,55,6 master's degree,23,Dole
+1600000,7,strong Republican,50,7 doctorate,23,Dole
+15000,0,weak Democrat,57,7 doctorate,23,Clinton
+19000,3,independent,46,4 some college,23,Clinton
+16000,7,strong Republican,53,6 master's degree,23,Dole
+42000,2,strong Democrat,32,7 doctorate,23,Clinton
+18000,5,independent,53,5 college degree,23,Dole
+0,3,weak Democrat,39,6 master's degree,23,Clinton
+310000,1,leans Republican,47,6 master's degree,23,Dole
+1600000,7,leans Democrat,57,4 some college,23,Clinton
+23000,5,strong Republican,49,6 master's degree,23,Dole
+20000,1,weak Republican,31,5 college degree,23,Clinton
+51000,5,weak Republican,43,6 master's degree,23,Dole
+0,2,leans Republican,44,6 master's degree,23,Dole
+0,4,strong Democrat,39,6 master's degree,23,Clinton
+0,2,weak Republican,49,4 some college,23,Dole
+18000,7,leans Republican,72,6 master's degree,23,Dole
+7300000,7,weak Republican,50,6 master's degree,23,Dole
+110000,1,strong Republican,28,4 some college,23,Dole
+0,0,independent,48,7 doctorate,23,Dole
+3500000,1,weak Democrat,32,6 master's degree,23,Clinton
+720000,7,weak Democrat,63,4 some college,23,Clinton
+9000,4,weak Republican,36,4 some college,23,Dole
+47000,7,strong Republican,36,6 master's degree,23,Dole
+350000,7,leans Democrat,53,3 high school,23,Clinton
+0,5,leans Democrat,44,7 doctorate,23,Clinton
+0,0,strong Republican,41,7 doctorate,24,Dole
+83000,0,weak Democrat,56,7 doctorate,24,Clinton
+1000,4,leans Democrat,63,7 doctorate,24,Clinton
+190000,7,strong Democrat,52,6 master's degree,24,Clinton
+0,7,leans Democrat,43,7 doctorate,24,Clinton
+12000,7,leans Democrat,40,3 high school,24,Clinton
+9000,5,leans Republican,69,4 some college,24,Dole
+23000,7,strong Democrat,49,7 doctorate,24,Clinton
+9000,1,leans Democrat,65,7 doctorate,24,Clinton
+18000,5,weak Republican,53,7 doctorate,24,Dole
+0,5,strong Republican,50,4 some college,24,Dole
+12000,3,strong Democrat,27,5 college degree,24,Clinton
+0,6,weak Republican,44,6 master's degree,24,Dole
+170000,2,strong Democrat,54,7 doctorate,24,Clinton
+0,7,leans Republican,33,5 college degree,24,Dole
+9000,0,independent,48,7 doctorate,24,Clinton
+23000,3,weak Republican,54,5 college degree,24,Dole
+0,0,strong Republican,56,3 high school,24,Dole
+9000,1,leans Democrat,34,7 doctorate,24,Clinton
+290000,7,strong Republican,41,6 master's degree,24,Clinton
+1000,0,strong Republican,40,6 master's degree,24,Dole
+350000,1,strong Republican,55,6 master's degree,24,Dole
+20000,0,weak Republican,38,6 master's degree,24,Dole
+0,3,strong Republican,40,6 master's degree,24,Dole
+23000,1,strong Republican,46,4 some college,24,Dole
+150000,4,strong Democrat,26,6 master's degree,24,Clinton
+31000,0,independent,49,6 master's degree,24,Clinton
+0,7,strong Republican,51,5 college degree,24,Dole
+9000,2,leans Republican,46,6 master's degree,24,Clinton
+47000,0,leans Democrat,40,7 doctorate,24,Clinton
+900000,0,leans Democrat,30,5 college degree,24,Clinton
+83000,3,leans Democrat,45,5 college degree,24,Clinton
+18000,7,leans Republican,52,7 doctorate,24,Dole
+0,0,strong Republican,36,6 master's degree,24,Dole
+20000,0,independent,49,6 master's degree,24,Clinton
+24000,7,weak Democrat,38,7 doctorate,24,Clinton
+18000,0,weak Democrat,51,7 doctorate,24,Clinton
+9000,3,weak Democrat,47,6 master's degree,24,Clinton
+0,1,strong Republican,52,7 doctorate,24,Dole
+9000,0,strong Republican,33,6 master's degree,24,Dole
+0,4,strong Republican,50,4 some college,24,Dole
+18000,7,leans Republican,48,7 doctorate,24,Dole
+19000,3,strong Democrat,36,6 master's degree,24,Clinton
+31000,3,weak Democrat,35,7 doctorate,24,Clinton
+3500000,7,leans Republican,34,7 doctorate,24,Clinton
+0,7,leans Democrat,53,6 master's degree,24,Clinton
+33000,0,leans Democrat,33,7 doctorate,24,Clinton
+0,1,strong Republican,52,6 master's degree,24,Dole
+18000,3,leans Republican,44,7 doctorate,24,Clinton
+0,0,strong Democrat,48,6 master's degree,24,Clinton
+31000,3,weak Republican,20,4 some college,24,Dole
+0,5,strong Republican,45,6 master's degree,24,Dole
+59000,7,leans Democrat,70,3 high school,24,Clinton
+0,0,leans Democrat,39,3 high school,24,Clinton
+7300000,7,weak Democrat,40,7 doctorate,24,Dole
+75000,4,weak Republican,62,6 master's degree,24,Dole
+0,7,leans Republican,46,6 master's degree,24,Dole
+27000,7,leans Democrat,46,3 high school,24,Clinton
+1600000,7,strong Republican,56,7 doctorate,24,Dole
+0,7,strong Republican,55,7 doctorate,24,Dole
+0,7,strong Republican,41,4 some college,24,Dole
+7300000,1,strong Democrat,43,7 doctorate,24,Clinton
+16000,7,strong Republican,34,3 high school,24,Dole
+0,7,leans Republican,73,6 master's degree,24,Dole
+0,7,strong Republican,50,6 master's degree,24,Dole
+0,3,weak Republican,43,6 master's degree,24,Dole
+0,6,strong Republican,46,7 doctorate,24,Dole
+18000,7,independent,61,7 doctorate,24,Dole
