@@ -52,7 +52,8 @@ export function ChartView({ chart, height: wanted = 400, onPick, compact = false
   return (
     <figure className="min-w-0">
       <figcaption className={compact ? 'sr-only' : 'font-medium'}>{chart.title}</figcaption>
-      <div ref={box} role="img" aria-label={`${chart.title}. The same data is available as a table below.`} className="mt-3 w-full" style={{ height }} />
+      {/* The drawing has a fixed width until it is redrawn. Clipping it keeps the page from growing sideways meanwhile. */}
+      <div ref={box} role="img" aria-label={`${chart.title}. The same data is available as a table below.`} className="mt-3 w-full overflow-x-clip" style={{ height }} />
       <div className="mt-3 grid gap-1 text-xs leading-relaxed text-muted">
         {chart.rowsTotal > 0 && !compact && <p>
           {chart.rowsUsed === chart.rowsTotal ? `All ${plural(chart.rowsTotal, 'row')}.` : `${count(chart.rowsUsed)} of ${plural(chart.rowsTotal, 'row')}.`}
