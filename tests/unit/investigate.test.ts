@@ -93,6 +93,11 @@ describe('investigation', () => {
       { method: 'one-proportion', outcome: 'group', reference: 0.5, success: 'hot' },
       { method: 'regression', ...number, others: ['ice cream', 'group', 'temperature'], curved: true },
       { method: 'welch-t', outcome: 'temperature', others: ['gappy'], gaps: 'gappy' },
+      { method: 'ancova', ...number, others: ['group', 'temperature'] },
+      { method: 'repeated-anova', ...number, others: ['ice cream', 'temperature'] },
+      { method: 'friedman', ...number, others: ['ice cream', 'temperature'] },
+      { method: 'mixed-anova', ...number, others: ['group', 'ice cream'] },
+      { method: 'logistic', outcome: 'group', others: ['unrelated'] },
     ];
     for (const input of cases) {
       const { finding, table, interpretation } = ask(input);
@@ -116,6 +121,8 @@ describe('investigation', () => {
     expect(() => ask({ method: 'welch-t', outcome: 'drownings', others: ['temperature'] })).toThrow(/cannot use/);
     expect(() => ask({ method: 'pearson', outcome: 'drownings', others: ['drownings'] })).toThrow(/different columns/);
     expect(() => ask({ method: 'one-proportion', outcome: 'group', reference: 3 })).toThrow(/between 0 and 1/);
+    expect(() => ask({ method: 'two-way-anova', outcome: 'drownings', others: ['group', 'gappy'], gaps: 'gappy' })).toThrow(/none for cold with missing/);
+    expect(() => ask({ method: 'two-way-anova', outcome: 'drownings', others: ['group'] })).toThrow(/2 other columns/);
   });
 
   it('asks questions that can all be run as suggested', async () => {

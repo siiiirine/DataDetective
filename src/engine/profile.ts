@@ -21,6 +21,8 @@ export interface ColumnProfile {
   histogram?: Histogram;
   /** Most frequent values first. */
   top?: { value: string; count: number }[];
+  /** Labels from lowest to highest, when they have an order. */
+  levels?: string[];
   text?: { shortest: number; longest: number; meanLength: number; vocabulary: number; words: { value: string; count: number }[] };
 }
 
@@ -49,6 +51,7 @@ export function profileColumn(column: Column): ColumnProfile {
   if ('codes' in column) {
     const counts = categoryCounts(column);
     const profile: ColumnProfile = { ...base, distinct: counts.length, roles: [], top: counts.slice(0, 20) };
+    if (column.levels && column.kind === 'category') profile.levels = column.levels;
     if (column.kind === 'text') profile.text = describeText(counts, present);
     profile.roles = findRoles(profile, present, false);
     return profile;
@@ -134,3 +137,9 @@ function findRoles(profile: ColumnProfile, present: number, sequential: boolean)
 }
 
 export const profileDataset = (dataset: Dataset): ColumnProfile[] => dataset.columns.map(profileColumn);
+
+/** The most frequent labels: from lowest to highest when they have an order, and by frequency otherwise. */
+export function inLevels({ top = [], levels }: ColumnProfile): { value: string; count: number }[] {
+  const place = (value: string) => ((at) => (at < 0 ? 1e9 : at))(levels!.indexOf(value));
+  return levels ? [...top].sort((a, b) => place(a.value) - place(b.value)) : top;
+}

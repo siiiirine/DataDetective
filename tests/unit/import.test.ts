@@ -171,6 +171,16 @@ describe('other formats', () => {
     await expect(importFile('sheets.xlsx', fixture('sheets.xlsx'), { sheet: 'Empty' })).rejects.toThrow(/empty/);
   });
 
+  it('leaves out title rows above an Excel table', async () => {
+    const { dataset, report } = await importFile('titled.xlsx', fixture('titled.xlsx'), {});
+    expect(dataset.columns.map((c) => c.name)).toEqual(['name', 'mark', 'passed on']);
+    expect(dataset.rowCount).toBe(8);
+    expect(cells(dataset, 'mark')[0]).toBe('10');
+    // Counted as pandas does, blank rows included, because the notebook skips the same rows.
+    expect([3, 4]).toContain(report.skip);
+    expect(report.above).toEqual(['Exam results, spring', 'Prepared by the office']);
+  });
+
   it('reads Parquet written by Apache Arrow', async () => {
     const { dataset } = await importFile('types.parquet', fixture('types.parquet'), {});
     expect(cells(dataset, 'id')).toEqual(['1', '2', '3', '4']);

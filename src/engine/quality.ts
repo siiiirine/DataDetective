@@ -1,6 +1,7 @@
 import { cellText, type Dataset, type DictionaryColumn, type NumberColumn } from '@/data/column';
 import { firstOccurrences, sameContent } from '@/data/duplicates';
-import { outlierFences, unitNumber } from '@/operations/apply';
+import { parseNumber } from '@/data/infer';
+import { looseNumber, outlierFences, splitAnswers, unitNumber } from '@/operations/apply';
 import type { Operation } from '@/operations/schema';
 import { categoryCounts, type ColumnProfile } from './profile';
 
@@ -63,11 +64,14 @@ export function inspectQuality(data: Dataset, profiles: ColumnProfile[], now: nu
     });
   }
 
+  inspectSummaryRows(data, add);
+
   let untidyText = 0;
   let textCells = 0;
   let invalidCells = 0;
   let presentCells = 0;
 
+  const names = new Set(data.columns.map((c) => c.name));
   data.columns.forEach((column, index) => {
     const profile = profiles[index]!;
     const name = column.name;
@@ -78,7 +82,9 @@ export function inspectQuality(data: Dataset, profiles: ColumnProfile[], now: nu
     presentCells += present + profile.unreadable;
     invalidCells += profile.unreadable + (profile.numeric?.infinite ?? 0);
 
-    if (profile.missing > 0) {
+    // Columns split from a question are empty where the question is, which is reported there.
+    const split = names.has(name.slice(0, Math.max(0, name.lastIndexOf(': '))));
+    if (profile.missing > 0 && !split) {
       const share = profile.missing / total;
       const drop = { label: 'Remove the column', operation: { type: 'drop-columns' as const, columns: [name] } };
       const fillLabel: Issue['fixes'][number] =
@@ -105,6 +111,8 @@ export function inspectQuality(data: Dataset, profiles: ColumnProfile[], now: nu
 
     if (column.unreadable) {
       const { rows, texts } = column.unreadable;
+      const comma = decimals(texts);
+      const readable = column.kind === 'number' ? texts.filter((text) => looseNumber(text, comma) !== null).length : 0;
       const isDate = column.kind === 'date';
       add({
         check: isDate ? 'impossible-dates' : 'mixed-types',
@@ -118,6 +126,7 @@ export function inspectQuality(data: Dataset, profiles: ColumnProfile[], now: nu
         affected: rows.length,
         examples: Array.from(rows.subarray(0, exampleLimit), (row, i) => ({ row: data.rowIds[row]! + 1, value: texts[i]! })),
         fixes: [
+          ...(readable > rows.length / 2 ? [{ label: 'Read numbers and ranges', operation: { type: 'extract-number' as const, column: name, loose: true, comma } }] : []),
           { label: 'Treat as missing', operation: { type: 'clear-unreadable', column: name } },
           { label: 'Change the column to text', operation: { type: 'convert-type', column: name, to: { kind: 'text' } } },
         ],
@@ -164,7 +173,7 @@ export function inspectQuality(data: Dataset, profiles: ColumnProfile[], now: nu
     if ('codes' in column) {
       const counts = categoryCounts(column);
       textCells += present;
-      untidyText += inspectLabels(column, counts, present, isIdentifier, profile, add, examples);
+      untidyText += inspectLabels(column, counts, present, isIdentifier, profile, names, add, examples);
     } else if (column.kind === 'number' && !isIdentifier) inspectNumbers(column, profile, add, examples);
     else if (column.kind === 'date') {
       const early = Date.UTC(1900, 0, 1);
@@ -201,7 +210,9 @@ export function inspectQuality(data: Dataset, profiles: ColumnProfile[], now: nu
     });
   }
 
-  issues.sort((a, b) => severityOrder[a.severity] - severityOrder[b.severity] || b.affected - a.affected);
+  // Totals among the rows distort every other figure, so they come first.
+  const urgent = (issue: Issue) => Number(issue.check !== 'summary-rows');
+  issues.sort((a, b) => urgent(a) - urgent(b) || severityOrder[a.severity] - severityOrder[b.severity] || b.affected - a.affected);
   const missing = profiles.reduce((sum, p) => sum + p.missing, 0);
   const cells = total * data.columns.length;
   const score = (name: string, formula: string, bad: number, of: number): Score => ({ name, formula, bad, total: of, value: of === 0 ? 1 : 1 - bad / of });
@@ -221,7 +232,7 @@ type Examples = (test: (row: number) => boolean) => Issue['examples'];
 
 /** Returns how many cells are untidy, for the consistency score. */
 function inspectLabels(
-  column: DictionaryColumn, counts: { value: string; count: number }[], present: number, isIdentifier: boolean, profile: ColumnProfile, add: Add, examples: Examples,
+  column: DictionaryColumn, counts: { value: string; count: number }[], present: number, isIdentifier: boolean, profile: ColumnProfile, names: ReadonlySet<string>, add: Add, examples: Examples,
 ): number {
   const name = column.name;
   const holds = (values: ReadonlySet<string>) => {
@@ -271,6 +282,7 @@ function inspectLabels(
     });
   }
 
+  const several = isIdentifier ? null : severalAnswers(counts);
   const units = counts.map((c) => unitNumber(c.value));
   const known = units.filter((u) => u !== null);
   if (counts.length > 1 && known.length === counts.length && new Set(known.map((u) => u.unit)).size === 1) {
@@ -285,6 +297,32 @@ function inspectLabels(
       examples: examples((row) => column.valid[row] === 1),
       fixes: [{ label: 'Read as numbers', operation: { type: 'extract-number', column: name } }],
     });
+  } else if (!isIdentifier && looselyNumeric(counts, present)) {
+    add({
+      check: 'mixed-numbers',
+      severity: 'high',
+      kind: 'heuristic',
+      column: name,
+      title: 'Numbers written in different ways',
+      explanation: 'People typed plain numbers, ranges or words around a number, so the column is read as text and cannot be averaged.',
+      affected: present,
+      examples: examples(holds(new Set(counts.filter((c) => parseNumber(c.value) === null).map((c) => c.value)))),
+      fixes: [{ label: 'Read numbers and ranges', operation: { type: 'extract-number', column: name, loose: true, comma: decimals(counts.map((c) => c.value)) } }],
+    });
+  } else if (several && several.options.every((option) => names.has(`${name}: ${option}`))) {
+    // Already split.
+  } else if (!isIdentifier && several) {
+    add({
+      check: 'several-answers',
+      severity: 'high',
+      kind: 'heuristic',
+      column: name,
+      title: 'Several answers in one cell',
+      explanation: `People could choose more than one answer, so every combination counts as its own label. Split them to see how often each of the ${several.options.length} answers was chosen.`,
+      affected: present,
+      examples: examples(holds(new Set(counts.filter((c) => c.value.includes(several.separator)).map((c) => c.value)))),
+      fixes: [{ label: 'Split into yes/no columns', operation: { type: 'split-choices', column: name, ...several } }],
+    });
   } else if (!isIdentifier && profile.distinct > 50 && column.kind === 'category') {
     add({
       check: 'high-cardinality',
@@ -298,7 +336,7 @@ function inspectLabels(
   }
 
   const rare = new Set(counts.filter((c) => c.count <= Math.max(1, present * 0.005)).map((c) => c.value));
-  if (column.kind === 'category' && present >= 100 && rare.size > 0 && rare.size < counts.length) {
+  if (!several && column.kind === 'category' && present >= 100 && rare.size > 0 && rare.size < counts.length) {
     add({
       check: 'rare-categories',
       severity: 'info',
@@ -311,6 +349,70 @@ function inspectLabels(
     });
   }
   return counts.reduce((sum, c) => sum + (untidy.has(c.value) ? c.count : 0), 0);
+}
+
+/** Commas mark decimals when one or two digits follow them. */
+const decimals = (texts: string[]) => (texts.some((text) => /\d,\d{1,2}(?!\d)/.test(text)) ? ('decimal' as const) : ('thousands' as const));
+
+type Counts = { value: string; count: number }[];
+function looselyNumeric(counts: Counts, present: number): boolean {
+  if (counts.length < 3) return false;
+  const comma = decimals(counts.map((c) => c.value));
+  const share = (test: (text: string) => boolean) => counts.reduce((sum, c) => sum + (test(c.value) ? c.count : 0), 0) / present;
+  return share((text) => looseNumber(text, comma) !== null) >= 0.9 && share((text) => parseNumber(text, comma) !== null) >= 0.3;
+}
+
+/** Answers that people could combine freely, as forms export them. Null when the column looks like ordinary labels. */
+export function severalAnswers(counts: Counts): { separator: string; options: string[] } | null {
+  for (const separator of [';', ', ', ' | ', '\n']) {
+    if (!counts.some((c) => c.value.includes(separator))) continue;
+    const options = new Map<string, number>();
+    const sizes = new Set<number>();
+    for (const { value, count } of counts) {
+      const parts = splitAnswers(value, separator);
+      sizes.add(parts.length);
+      for (const part of new Set(parts)) options.set(part, (options.get(part) ?? 0) + count);
+    }
+    const [n, total] = [options.size, [...options.values()].reduce((s, v) => s + v, 0)];
+    const joined = counts.reduce((s, c) => s + (splitAnswers(c.value, separator).length > 1 ? c.count : 0), 0);
+    const cells = counts.reduce((s, c) => s + c.count, 0);
+    // "Paris, France" always has two parts. Chosen answers vary in number, repeat often and are few.
+    if (n < 2 || n > 40 || sizes.size < 2 || joined < 0.1 * cells || total < 3 * n || [...options.keys()].some((o) => o.length > 100)) continue;
+    return { separator, options: [...options].sort((a, b) => b[1] - a[1]).map(([option]) => option) };
+  }
+  return null;
+}
+
+const sums = /^(?:(?:grand|sub|sous|overall)[\s-]*)?totals?(?:\s+g[ée]n[ée]ral)?\s*:?$|^(?:average|mean|moyenne|somme|sum|المجموع|الإجمالي)\s*:?$/i;
+const notes = /^(?:source|sources|notes?|n\.\s?b\.?|last updated|generated|remarque)\s*[:.]/i;
+/** Rows such as "Total", which count others again, and notes under the table. */
+function inspectSummaryRows(data: Dataset, add: Add): void {
+  const total = data.rowCount;
+  for (const column of data.columns) {
+    const texts = new Map(Array.from(column.unreadable?.rows ?? [], (row, i) => [row, column.unreadable!.texts[i]!]));
+    const known = 'codes' in column ? column.dictionary.map((text) => sums.test(text.trim())) : null;
+    const labels = new Set<string>();
+    const rows: number[] = [];
+    for (let row = 0; row < total; row++) {
+      const text = known && column.valid[row] === 1 ? (known[(column as DictionaryColumn).codes[row]!] || row >= total - 5 ? cellText(column, row) : null) : (texts.get(row) ?? null);
+      if (text === null || !(sums.test(text.trim()) || (row >= total - 5 && notes.test(text.trim())))) continue;
+      labels.add(text);
+      rows.push(row);
+    }
+    if (rows.length === 0 || rows.length > total / 2 || labels.size > 20) continue;
+    add({
+      check: 'summary-rows',
+      severity: 'high',
+      kind: 'heuristic',
+      column: column.name,
+      title: 'Rows with totals or notes',
+      explanation: 'These rows look like sums, averages or notes rather than data. If they stay, the values they sum up count twice.',
+      affected: rows.length,
+      examples: rows.slice(0, exampleLimit).map((row) => ({ row: data.rowIds[row]! + 1, value: cellText(column, row) ?? texts.get(row)! })),
+      fixes: [{ label: 'Remove these rows', operation: { type: 'drop-labelled-rows', column: column.name, labels: [...labels] } }],
+    });
+    return;
+  }
 }
 
 const plausible: { name: RegExp; low: number; high: number; what: string }[] = [

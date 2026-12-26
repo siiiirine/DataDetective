@@ -34,7 +34,8 @@ export interface Overview {
   version: string;
   rows: number;
   bytes: number;
-  columns: { name: string; kind: Column['kind'] }[];
+  /** "levels" lists the labels from lowest to highest, when they have an order. */
+  columns: { name: string; kind: Column['kind']; levels?: string[] }[];
 }
 
 export interface TablePage {

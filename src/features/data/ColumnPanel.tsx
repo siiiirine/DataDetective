@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { columnKinds, type TypeChoice } from '@/core/project';
-import type { ColumnProfile } from '@/engine/profile';
+import { inLevels, type ColumnProfile } from '@/engine/profile';
 import { useSession } from '@/session/session';
 import { ErrorNotice } from '@/ui/ErrorNotice';
 import { Field, Select } from '@/ui/form';
@@ -63,6 +63,7 @@ export function ColumnPanel({ name }: { name: string }) {
       )}
       {query.error && <ErrorNotice error={query.error} />}
       {!profile && !query.error && <ProgressNotice progress={query.progress} />}
+      {profile?.levels && !inference?.reason.includes(profile.levels.join(' < ')) && <p className="text-muted">In order, from lowest to highest: {profile.levels.join(' < ')}.</p>}
       {profile && <ProfileDetails profile={profile} />}
     </aside>
   );
@@ -76,7 +77,7 @@ function ProfileDetails({ profile: p }: { profile: ColumnProfile }) {
       {p.top && (
         <div>
           <ol className="grid gap-1.5">
-            {p.top.slice(0, 6).map(({ value, count: n }) => (
+            {inLevels(p).slice(0, 6).map(({ value, count: n }) => (
               <li key={value} className="grid grid-cols-[minmax(0,1fr)_auto] gap-x-3">
                 <span className="truncate whitespace-pre">{value}</span>
                 <span className="font-mono text-muted">{percent(n, present)}</span>

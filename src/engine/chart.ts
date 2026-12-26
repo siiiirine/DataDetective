@@ -6,7 +6,7 @@ import { findColumn, formatDate, selectRows, type Dataset } from '@/data/column'
 import { describeFilters, filterSchema, matcher } from '@/data/view';
 import { density, describeSorted, histogram, quantile } from '@/stats/describe';
 import { leastSquares } from '@/stats/tests';
-import { completeRows, pick, sampleRows, toVariable, type Grouping, type Measure, type Variable } from './variables';
+import { inOrder, completeRows, pick, sampleRows, toVariable, type Grouping, type Measure, type Variable } from './variables';
 
 export const chartTypes = ['bar', 'line', 'scatter', 'histogram', 'density', 'box', 'violin', 'heatmap', 'area', 'bubble', 'pairs', 'parallel', 'pie', 'treemap', 'map'] as const;
 export type ChartType = (typeof chartTypes)[number];
@@ -227,6 +227,10 @@ function topGroups(grouping: Grouping, rows: Uint32Array, limit: number, notes: 
   for (const row of rows) counts[grouping.codes[row]!]!++;
   const used = [...counts.keys()].filter((code) => counts[code]! > 0).sort((a, b) => counts[b]! - counts[a]! || a - b);
   const kept = used.length > limit ? used.slice(0, limit - 1) : used;
+  if (grouping.levels) {
+    const place = inOrder(grouping);
+    kept.sort((a, b) => place.indexOf(a) - place.indexOf(b));
+  }
   const position = new Int32Array(grouping.labels.length).fill(kept.length);
   kept.forEach((code, i) => (position[code] = i));
   const names = kept.map((code) => grouping.labels[code]!);
@@ -280,7 +284,7 @@ function bars({ spec, rows, notes }: Context, x: Grouping, y: Variable | null, c
   const order = groups.names.map((_, i) => i);
   const last = (i: number) => Number(groups.names[i] === other);
   if (spec.sort === 'name') order.sort((a, b) => last(a) - last(b) || byName.compare(groups.names[a]!, groups.names[b]!));
-  else if (!color) order.sort((a, b) => last(a) - last(b) || (at(b, 0) ?? 0) - (at(a, 0) ?? 0));
+  else if (!color && !x.levels) order.sort((a, b) => last(a) - last(b) || (at(b, 0) ?? 0) - (at(a, 0) ?? 0));
   const whole = order.map((i) => names.reduce((sum, _, s) => sum + (at(i, s) ?? 0), 0));
   if (stacked && order.some((i) => names.some((_, s) => (at(i, s) ?? 0) < 0))) throw new AppError('invalid-input', 'Some sums are negative, so they cannot be stacked. Place the bars side by side.');
   const share = color !== null && spec.layout === 'share';

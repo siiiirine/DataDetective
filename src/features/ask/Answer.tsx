@@ -2,7 +2,7 @@ import { Link, useNavigate, useParams } from '@tanstack/react-router';
 import { useMemo, type ReactNode } from 'react';
 import { analysisSchema, type Analysis } from '@/core/investigation';
 import { bestModel, metrics, models } from '@/core/modelling';
-import { recommendMethods } from '@/engine/analyse';
+import { outcomeFirst, recommendMethods, sideOf } from '@/engine/analyse';
 import { describePlan, type AskPlan } from '@/engine/ask';
 import { defaultChart, type ChartData } from '@/engine/chart';
 import { figureMeasures, maxFigureGroups, type Figure } from '@/engine/figure';
@@ -140,9 +140,8 @@ function TestAnswer({ plan, profiles, question }: Props) {
   const a = profiles.find((p) => p.name === plan.column)!;
   const b = profiles.find((p) => p.name === plan.other)!;
   const dates = a.kind === 'date' || b.kind === 'date';
-  // The method expects the number first when a number meets groups.
-  const [outcome, other] = b.kind === 'number' && a.kind !== 'number' ? [b, a] : [a, b];
-  const best = dates ? undefined : recommendMethods(outcome.kind, other.kind, other.distinct)[0];
+  const [outcome, other] = outcomeFirst(b, a);
+  const best = dates ? undefined : recommendMethods(sideOf(outcome), sideOf(other))[0];
   const analysis: Analysis | null = best ? analysisSchema.parse({ method: best.method, outcome: outcome.name, others: [other.name] }) : null;
   const query = useQuery(JSON.stringify([version, part, analysis]), async (options) => (analysis ? dataWorker.call('analyse', { analysis, part }, options) : 'none'));
   const keep = async () => {

@@ -3,7 +3,7 @@ import { useState } from 'react';
 import type { AnalysisMethod } from '@/core/investigation';
 import { methods } from '@/stats/methods';
 
-type Goal = 'groups' | 'same' | 'relate' | 'one' | 'explain';
+type Goal = 'groups' | 'same' | 'change' | 'relate' | 'explain' | 'scale' | 'one';
 interface Question {
   key: string;
   ask: string;
@@ -12,22 +12,29 @@ interface Question {
 
 const goals: Record<Goal, string> = {
   groups: 'Compare groups of different people or things',
-  same: 'Compare two measurements of the same people or things',
+  same: 'Compare several measurements of the same people or things',
+  change: 'See whether groups changed differently, such as treated and control',
   relate: 'See whether two numbers go together',
+  explain: 'Explain an outcome by several columns at once',
+  scale: 'Check whether questions of a survey belong together',
   one: 'Compare one group with a known value',
-  explain: 'Explain a number by several others at once',
 };
-const outcome: Question = { key: 'outcome', ask: 'What do you compare?', choices: { number: 'A number, such as time or price', label: 'A label, such as yes or no' } };
+const outcome: Question = { key: 'outcome', ask: 'What do you compare?', choices: { number: 'A number, such as time or price', rank: 'Answers with an order, such as never to always', label: 'A label, such as yes or no' } };
+const plainOutcome: Question = { key: 'outcome', ask: 'What do you compare?', choices: { number: 'A number, such as time or price', label: 'A label, such as yes or no' } };
 const shape: Question = { key: 'shape', ask: 'How do the numbers look?', choices: { fair: 'Roughly even, or at least 30 in each group', lopsided: 'Few and lopsided, with extremes, or only ranks' } };
 
 function questions(goal: Goal, a: Record<string, string>): Question[] {
   if (goal === 'groups') {
     if (a['outcome'] === 'label') return [outcome, { key: 'expected', ask: 'How many rows are there?', choices: { many: 'At least 5 expected in every combination', few: 'Fewer, and both have only two labels' } }];
-    return [outcome, { key: 'count', ask: 'How many groups are there?', choices: { two: 'Two', more: 'Three or more' } }, shape];
+    const count: Question = { key: 'count', ask: 'How are the groups formed?', choices: { two: 'Two groups', more: 'Three or more groups', ...(a['outcome'] === 'rank' ? {} : { both: 'By two things at once, such as sex and treatment', held: 'Any number, with something else held constant, such as age' }) } };
+    return [outcome, count, ...(a['outcome'] === 'rank' || a['count'] === 'both' || a['count'] === 'held' ? [] : [shape])];
   }
-  if (goal === 'same') return [shape];
+  if (goal === 'same') {
+    const times: Question = { key: 'times', ask: 'How many measurements are there?', choices: { two: 'Two, such as before and after', more: 'Three or more' } };
+    return a['outcome'] === 'label' ? [outcome] : [outcome, times, ...(a['outcome'] === 'rank' ? [] : [shape])];
+  }
   if (goal === 'relate') return [{ key: 'line', ask: 'What does a scatter plot look like?', choices: { straight: 'A straight line, without extreme points', steady: 'Steadily up or down, but bent or with extremes' } }];
-  if (goal === 'one') return [outcome];
+  if (goal === 'one' || goal === 'explain') return [plainOutcome];
   return [];
 }
 
@@ -35,16 +42,26 @@ function answer(goal: Goal, a: Record<string, string>): { method: AnalysisMethod
   switch (goal) {
     case 'groups':
       if (a['outcome'] === 'label') return a['expected'] === 'few' ? { method: 'fisher-exact' } : { method: 'chi-square', instead: ['two-proportions', 'If both columns have only two labels, this also gives the difference between the shares.'] };
+      if (a['count'] === 'both') return { method: 'two-way-anova' };
+      if (a['count'] === 'held') return { method: 'ancova', instead: ['regression', 'It gives the same comparison, with the size of every effect.'] };
+      if (a['outcome'] === 'rank') return { method: a['count'] === 'more' ? 'kruskal-wallis' : 'mann-whitney' };
       if (a['count'] === 'two') return a['shape'] === 'lopsided' ? { method: 'mann-whitney' } : { method: 'welch-t', instead: ['mann-whitney', 'If a few extreme values decide the averages, compare ranks.'] };
       return a['shape'] === 'lopsided' ? { method: 'kruskal-wallis' } : { method: 'welch-anova', instead: ['anova', 'Courses often ask for this one. It needs a similar spread in all groups.'] };
     case 'same':
+      if (a['outcome'] === 'label') return { method: 'mcnemar' };
+      if (a['times'] === 'more') return a['outcome'] === 'rank' || a['shape'] === 'lopsided' ? { method: 'friedman' } : { method: 'repeated-anova', instead: ['friedman', 'If a few extreme values decide the averages, compare ranks.'] };
+      if (a['outcome'] === 'rank') return { method: 'wilcoxon' };
       return a['shape'] === 'lopsided' ? { method: 'wilcoxon' } : { method: 'paired-t', instead: ['wilcoxon', 'If a few extreme changes decide the average, compare ranks.'] };
     case 'relate':
       return a['line'] === 'steady' ? { method: 'spearman', instead: ['kendall', 'With few rows and many equal values, this is steadier.'] } : { method: 'pearson', instead: ['spearman', 'If the points bend or a few lie far away, use ranks.'] };
     case 'one':
       return a['outcome'] === 'label' ? { method: 'one-proportion' } : { method: 'one-sample-t' };
+    case 'change':
+      return { method: 'mixed-anova', instead: ['ancova', 'With two measurements, you can also compare the later one while the earlier one is held constant.'] };
+    case 'scale':
+      return { method: 'reliability' };
     case 'explain':
-      return { method: 'regression' };
+      return { method: a['outcome'] === 'label' ? 'logistic' : 'regression' };
   }
 }
 

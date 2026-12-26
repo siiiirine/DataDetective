@@ -13,9 +13,33 @@ This page is for anyone who needs to judge or cite a result. The app shows the s
 
 Tests: one-sample, paired and Welch t-tests, Mann-Whitney U, Wilcoxon signed-rank, one-way and Welch ANOVA, Kruskal-Wallis, Brown-Forsythe, chi-square, Fisher's exact, exact binomial, two proportions, Pearson, Spearman and Kendall correlation, normality, and linear regression with checks of the residuals and variance inflation.
 
+For designs with more than two columns: two-way ANOVA and ANCOVA, repeated-measures ANOVA, Friedman, mixed ANOVA (group × time), McNemar, logistic regression, and Cronbach's alpha with Feldt's interval.
+
 They are implemented in `src/stats` and compared with stored SciPy 1.18 values across normal, tied, tiny, skewed and extreme inputs. The relative tolerance is 1e-9, or 1e-5 for values near one billion that differ by about 1.
 
+The designs, the comparisons of pairs and logistic regression are compared with statsmodels and SciPy in the same way as the notebook, described below.
+
 The Welch versions are the defaults because they do not assume equal spread. The app does not switch tests after a normality check: choosing a test from the same data distorts its error rate.
+
+### Which groups differ
+
+After a test of three or more groups, every pair is compared with a correction for the number of pairs: Games-Howell after Welch's ANOVA, Tukey after the classic ANOVA, Dunn with Holm's correction after Kruskal-Wallis, and paired comparisons with Holm's correction for repeated measurements. After a chi-square test, the cells that differ most from what independence predicts are listed, corrected in the same way.
+
+### Repeated measurements
+
+Each row must hold all measurements of one subject. Rows with a gap are left out, and the result says how many. p-values use the Greenhouse-Geisser correction, because equal spread of the differences is rarely met. Columns are suggested as repeated measurements from their names, such as `score_before` and `score_after`. That is a guess for you to confirm.
+
+### Logistic regression
+
+Fitted by iteratively reweighted least squares. If a column separates the two outcomes perfectly, no finite estimate exists, and the app says so instead of showing one.
+
+## Surveys
+
+- **Ordered answers.** Common scales, such as strongly disagree to strongly agree, are recognised in English, and any other order can be set by hand. Ordered answers are compared by rank. Where a method needs numbers, an answer counts as its position: 1 for the lowest. The result says so.
+- **Several answers in one cell** can be split into one yes/no column per answer. Empty cells stay empty: not answering is not a no.
+- **Numbers in words.** "5-10" becomes its middle and "about 12" becomes 12. The preview shows how many cells are affected, because this loses detail.
+- **Scores.** An average or sum of questions, with reversed scoring where needed. A row with a missing answer gets no score.
+- **Questions worded the other way** are found by the sign of the first principal component. The app shows what alpha would be with them reversed, and changes nothing by itself.
 
 ## Discoveries
 
@@ -45,7 +69,7 @@ Comparisons of averages use the noncentral F distribution, two shares the usual 
 
 ## Write-up and notebook
 
-Sentences contain only stored results. A test recorded before the data changed is marked as out of date. The notebook is run in real Python during testing: after every kind of cleaning step each cell must equal the app's, and all 18 methods must give the same p-value. Two differences remain. Values that do not fit their column's type become missing in pandas, so filling and removing also affects them. A test on held-back rows runs on all rows in the notebook. Both are stated in the notebook.
+Sentences contain only stored results. A test recorded before the data changed is marked as out of date. The notebook is run in real Python during testing: after every kind of cleaning step each cell must equal the app's, and all 26 methods must give the same p-value. Two differences remain. Values that do not fit their column's type become missing in pandas, so filling and removing also affects them. A test on held-back rows runs on all rows in the notebook. Both are stated in the notebook.
 
 ## Models
 

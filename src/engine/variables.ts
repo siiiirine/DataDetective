@@ -10,6 +10,8 @@ interface Base {
 export interface Measure extends Base {
   group: 'number' | 'date';
   values: Float64Array;
+  /** Set when the values are positions in an order of labels, starting at 1. */
+  levels?: string[];
 }
 export interface Grouping extends Base {
   group: 'category';
@@ -17,14 +19,24 @@ export interface Grouping extends Base {
   labels: string[];
   /** True when the groups are "present" and "missing" rather than the column's own values. */
   missingness: boolean;
+  /** The labels from lowest to highest, when they have an order. */
+  levels?: string[];
 }
 export type Variable = Measure | Grouping;
 
 export function toVariable(column: Column): Variable {
-  if ('codes' in column) return { column: column.name, group: 'category', codes: column.codes, labels: column.dictionary, ok: column.valid, missingness: false };
+  if ('codes' in column) return { column: column.name, group: 'category', codes: column.codes, labels: column.dictionary, ok: column.valid, missingness: false, ...(column.levels ? { levels: column.levels } : {}) };
   if (column.kind === 'boolean') return { column: column.name, group: 'category', codes: column.values, labels: ['false', 'true'], ok: column.valid, missingness: false };
   const ok = column.valid.map((valid, i) => (valid === 1 && Number.isFinite(column.values[i]) ? 1 : 0));
   return { column: column.name, group: column.kind, values: column.values, ok };
+}
+
+/** Labels with an order as numbers 1, 2, 3 and so on. Labels outside the order have no position. */
+export function toScores(column: Column, levels = 'codes' in column ? column.levels : undefined): Measure | null {
+  if (!('codes' in column) || !levels) return null;
+  const place = column.dictionary.map((label) => levels.indexOf(label) + 1);
+  const values = Float64Array.from(column.codes, (code) => place[code] ?? 0);
+  return { column: column.name, group: 'number', values, ok: column.valid.map((v, i) => (v === 1 && values[i]! > 0 ? 1 : 0)), levels };
 }
 
 export function missingness(column: Column): Grouping {
@@ -56,18 +68,25 @@ export function completeRows(a: Variable, b: Variable): Uint32Array {
 
 export const pick = (values: Float64Array, rows: Uint32Array) => Float64Array.from(rows, (row) => values[row]!);
 
+/** Positions of the labels: in their own order when they have one, and as stored otherwise. */
+export function inOrder({ labels, levels }: Grouping): number[] {
+  const place = (i: number) => ((at) => (at < 0 ? labels.length : at))(levels!.indexOf(labels[i]!));
+  const all = labels.map((_, i) => i);
+  return levels ? all.sort((a, b) => place(a) - place(b) || a - b) : all;
+}
+
 /** Splits the values of a measure by group, leaving out groups with no rows. */
 export function splitBy(measure: Measure, grouping: Grouping, rows: Uint32Array): { label: string; values: Float64Array }[] {
   const lists = grouping.labels.map((): number[] => []);
   for (const row of rows) lists[grouping.codes[row]!]!.push(measure.values[row]!);
-  return lists.flatMap((values, i) => (values.length ? [{ label: grouping.labels[i]!, values: Float64Array.from(values) }] : []));
+  return inOrder(grouping).flatMap((i) => (lists[i]!.length ? [{ label: grouping.labels[i]!, values: Float64Array.from(lists[i]!) }] : []));
 }
 
 export function crossTable(a: Grouping, b: Grouping, rows: Uint32Array): { a: string[]; b: string[]; counts: number[][] } {
   const full = a.labels.map(() => new Array<number>(b.labels.length).fill(0));
   for (const row of rows) full[a.codes[row]!]![b.codes[row]!]!++;
-  const usedA = a.labels.flatMap((_, i) => (full[i]!.some((n) => n > 0) ? [i] : []));
-  const usedB = b.labels.flatMap((_, j) => (full.some((r) => r[j]! > 0) ? [j] : []));
+  const usedA = inOrder(a).flatMap((i) => (full[i]!.some((n) => n > 0) ? [i] : []));
+  const usedB = inOrder(b).flatMap((j) => (full.some((r) => r[j]! > 0) ? [j] : []));
   return { a: usedA.map((i) => a.labels[i]!), b: usedB.map((j) => b.labels[j]!), counts: usedA.map((i) => usedB.map((j) => full[i]![j]!)) };
 }
 

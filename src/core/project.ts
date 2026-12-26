@@ -11,6 +11,8 @@ export const typeChoiceSchema = z.object({
   dateOrder: z.enum(dateOrders).optional(),
   /** Whether a comma separates decimals (3,14) or thousands (3,140). */
   comma: z.enum(['decimal', 'thousands']).optional(),
+  /** A sign to leave out of every number, such as € or %. */
+  unit: z.string().min(1).max(5).optional(),
 });
 export type TypeChoice = z.infer<typeof typeChoiceSchema>;
 
@@ -21,6 +23,8 @@ export const importSettingsSchema = z.object({
   encoding: z.string().max(40).optional(),
   delimiter: z.string().length(1).optional(),
   header: z.boolean().optional(),
+  /** How many rows stand above the table, such as a title. */
+  skip: z.number().int().min(0).max(1000).optional(),
   sheet: z.string().optional(),
   missingTokens: z.array(z.string().max(100)).max(100).optional(),
   types: z.record(z.string(), typeChoiceSchema).optional(),

@@ -10,15 +10,15 @@ A free, open-source tool for investigating datasets entirely in your browser. No
 |---|---|
 | **Overview** | See what the data holds, what to check first, what stands out and what to ask next |
 | **Images, Signals, Texts** | Look at the items of a deep learning dataset, find copies across splits, doubtful labels and damaged files, and prepare splits and normalisation |
-| **Data** | Open CSV, Excel, JSON and Parquet files, or paste cells from a spreadsheet; see how they were read, correct column types, search and filter, and combine two tables |
+| **Data** | Open CSV, Excel, JSON, Parquet and SPSS (.sav, .zsav) files, or paste cells from a spreadsheet; see how they were read, correct column types, search and filter, and combine two tables |
 | **Ask** | Type a question in English and see how it was understood, or choose the calculation yourself |
-| **Clean** | Find faults, preview every fix, undo any step, create columns, compare the result with the original |
+| **Clean** | Find faults, preview every fix, undo any step, remove total rows, put survey answers in order, split multiple-choice answers, add questions into a score, create columns, compare the result with the original |
 | **Explore** | Read ranked discoveries corrected for the number of tests, and build 15 types of chart and summary tables (pivot tables) |
-| **Investigate** | State a hypothesis, test it, look for other explanations, and check it on rows held back |
+| **Investigate** | State a hypothesis, test it with one of 26 methods (from t-tests to repeated-measures and mixed ANOVA, logistic regression and Cronbach's alpha), see which groups differ, look for other explanations, and check it on rows held back |
 | **Model** | Compare models with a baseline, explain them, try "what if", find groups and odd rows |
 | **Time** | See trend and seasons, find lasting changes and faults, and compare forecasting methods |
 | **Report** | Save an HTML report or PDF that contains only what was really calculated, present it as slides, copy results in APA style, describe every column, and continue in a Python notebook |
-| **Learn** | Work out how many people a study needs, find the test that fits, and look up 36 terms with their common mistakes |
+| **Learn** | Work out how many people a study needs, find the test that fits, and look up 42 terms with their common mistakes |
 
 There are also 16 sample datasets, 3 worked examples and 7 challenges with answers that are checked against real results.
 
@@ -82,6 +82,9 @@ Browser tests need `npx playwright install` once.
 - Questions under Ask are matched by rules, not by a language model, so unusual wording may not be understood.
 - The notebook repeats reading, cleaning, tests and simple charts. Models, forecasts and discoveries are not in it.
 - Combined tables have at most 2 million rows, and summary tables 500 rows and 40 columns.
+- Title rows above a table and total rows below it are recognised by rules. Check what was left out: the Overview shows it.
+- SPSS value labels, question texts and missing codes are read. Stata and SAS files are not: save them as CSV.
+- The interface and the questions under Ask are in English only. Data can be in any language.
 - Maps show points without a background, because loading one would reveal your data's location to a server.
 
 ## Licence

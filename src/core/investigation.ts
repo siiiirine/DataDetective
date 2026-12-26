@@ -9,6 +9,7 @@ export type Part = { seed: number; share: number; use: 'explore' | 'confirm' } |
 export const analysisMethods = [
   'one-sample-t', 'paired-t', 'welch-t', 'mann-whitney', 'wilcoxon', 'anova', 'welch-anova', 'kruskal-wallis',
   'chi-square', 'fisher-exact', 'one-proportion', 'two-proportions', 'pearson', 'spearman', 'kendall', 'normality', 'brown-forsythe', 'regression',
+  'two-way-anova', 'ancova', 'repeated-anova', 'friedman', 'mixed-anova', 'mcnemar', 'reliability', 'logistic',
 ] as const;
 export type AnalysisMethod = (typeof analysisMethods)[number];
 
@@ -17,7 +18,7 @@ export const analysisSchema = z.object({
   /** The column being explained or described. */
   outcome: z.string().min(1),
   /** Groups, a second measurement, or predictors, depending on the method. */
-  others: z.array(z.string().min(1)).max(20).default([]),
+  others: z.array(z.string().min(1)).max(40).default([]),
   /** The column of which only the gaps are studied: whether a value is missing, not what it is. */
   gaps: z.string().nullable().default(null),
   reference: z.number().default(0),
@@ -25,6 +26,8 @@ export const analysisSchema = z.object({
   success: z.string().nullable().default(null),
   /** Adds the square of each number predictor, to describe a curve. */
   curved: z.boolean().default(false),
+  /** For labels that took part by their position: the labels from lowest to highest. Filled in with the result. */
+  orders: z.record(z.string(), z.array(z.string())).default({}),
   confidence: z.number().min(0.5).max(0.999).default(0.95),
 });
 export type Analysis = z.infer<typeof analysisSchema>;

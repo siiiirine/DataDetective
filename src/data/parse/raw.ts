@@ -4,6 +4,8 @@ export interface RawColumn {
   /** Index into the dictionary, or -1 for an empty cell. */
   codes: Int32Array;
   dictionary: string[];
+  /** Set when the file itself says that the values are labels, with their order if it gives one. */
+  labelled?: { levels: string[] | null };
 }
 
 export interface MalformedRecord {
@@ -20,6 +22,10 @@ export interface RawTable {
   /** The first malformed records; the count above covers all of them. */
   malformed: MalformedRecord[];
   notices: string[];
+  /** Rows above the table that were left out, as they were written. */
+  above?: string[];
+  /** What the file says about its columns. */
+  descriptions?: Record<string, string>;
 }
 
 export const malformedLimit = 200;

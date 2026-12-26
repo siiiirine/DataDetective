@@ -14,7 +14,9 @@ export interface Preview {
   removedRows: { row: number; cells: { column: string; value: string | null }[] }[];
   /** The first affected column, before and after. Absent when it was removed. */
   comparison: { before: ColumnProfile; after: ColumnProfile } | null;
+  /** The first new column, and the names of all of them. */
   added: ColumnProfile | null;
+  addedNames: string[];
   cautions: string[];
 }
 
@@ -64,19 +66,23 @@ export function compareDatasets(before: Dataset, after: Dataset): Omit<Preview, 
         }
       }
     }
-    if (changes > 0 || renamed || old.kind !== next.kind) {
+    if (changes > 0 || renamed || old.kind !== next.kind || ordered(old) !== ordered(next)) {
       columnsAffected.push(old.name);
       comparison ??= { before: profileColumn(old), after: profileColumn(next) };
     }
     cellsChanged += changes;
   });
-  const extra = sameColumns ? undefined : after.columns.find((c) => !before.columns.some((b) => b.name === c.name));
+  const fresh = sameColumns ? [] : after.columns.filter((c) => !before.columns.some((b) => b.name === c.name));
+  const extra = fresh[0];
   if (extra) {
-    columnsAffected.push(extra.name);
-    for (let j = 0; j < after.rowCount && examples.length < 5; j++) examples.push({ row: after.rowIds[j]! + 1, column: extra.name, before: null, after: cellText(extra, j) });
+    columnsAffected.push(...fresh.map((c) => c.name));
+    // One row across several new columns, or several rows of a single one.
+    if (fresh.length > 1) for (const c of fresh.slice(0, 5)) examples.push({ row: after.rowIds[0]! + 1, column: c.name, before: null, after: cellText(c, 0) });
+    else for (let j = 0; j < after.rowCount && examples.length < 5; j++) examples.push({ row: after.rowIds[j]! + 1, column: extra.name, before: null, after: cellText(extra, j) });
   }
   return {
     added: extra ? profileColumn(extra) : null,
+    addedNames: fresh.map((c) => c.name),
     rowsBefore: before.rowCount,
     rowsRemoved,
     rowsChanged: changedRows.reduce((sum, v) => sum + v, 0),
@@ -88,6 +94,7 @@ export function compareDatasets(before: Dataset, after: Dataset): Omit<Preview, 
   };
 }
 
+const ordered = (column: Column) => ('codes' in column ? (column.levels?.join('\n') ?? '') : '');
 const cells = (column: Column) => ('codes' in column ? column.codes : column.values);
 const unreadableTexts = (column: Column) => new Map(Array.from(column.unreadable?.rows ?? [], (row, i) => [row, column.unreadable!.texts[i]!]));
 const shownText = (column: Column, row: number) => cellText(column, row) ?? unreadableTexts(column).get(row) ?? null;
@@ -119,6 +126,10 @@ function cautions(data: Dataset, op: Operation, result: Omit<Preview, 'cautions'
   }
   if (op.type === 'cap-outliers') notes.push('Extreme values are often genuine. Limit them only if you know they are errors or distort your analysis.');
   if (op.type === 'add-column' && result.added && result.added.missing > 0) notes.push(`${share(result.added.missing)} of the new values are missing, because the source is missing${op.from.kind === 'combine' && op.from.by === 'divided' ? ' or the divisor is zero' : ''}.`);
+  if (op.type === 'extract-number' && op.loose) notes.push('A range such as 5-10 becomes its middle, 7.5. That is an estimate, not what the person wrote.');
+  if (op.type === 'split-choices') notes.push('The original column stays. A row without an answer stays empty in the new columns.');
+  if (op.type === 'drop-labelled-rows') notes.push('Rows that sum up other rows would be counted twice in every average and test. Check that these are not ordinary rows.');
+  if (op.type === 'add-column' && op.from.kind === 'score') notes.push("Check first that the questions fit together: Cronbach's alpha under Investigate shows it.");
   if (op.type === 'filter-rows') notes.push('Rows with a missing value in a compared column do not match and are removed.');
   if (op.type === 'convert-type') {
     const lost = result.comparison?.after.unreadable ?? 0;

@@ -21,7 +21,7 @@ export function ImportPanel() {
       <summary className="cursor-pointer px-5 py-3 text-sm">
         <span className="font-medium">How the file was read</span>
         <span className="ml-3 text-muted">
-          {report.format.toUpperCase()}
+          {report.format === 'sav' ? 'SPSS' : report.format.toUpperCase()}
           {report.encoding && `, ${report.encoding}`}
           {report.sheet && `, sheet "${report.sheet}"`}
           {issues > 0 ? `, ${plural(issues, 'malformed record')}` : ', no malformed records'}
@@ -68,6 +68,11 @@ export function ImportPanel() {
                 <option value="names">Column names</option>
                 <option value="data">Data</option>
               </Select>
+            </Field>
+          )}
+          {report.skip !== undefined && (
+            <Field label="Rows above the table">
+              <TextInput type="number" min={0} max={1000} className="w-24" disabled={busy} value={report.skip} onChange={(e) => e.target.value !== '' && void changeSettings({ skip: Math.min(1000, Math.max(0, Math.round(e.target.valueAsNumber))) })} />
             </Field>
           )}
           <form

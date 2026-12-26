@@ -29,6 +29,8 @@ export interface DictionaryColumn extends Base {
   kind: 'category' | 'text';
   codes: Int32Array;
   dictionary: string[];
+  /** Labels from lowest to highest, when they have an order. Labels that are not listed have no rank. */
+  levels?: string[];
 }
 export type Column = NumberColumn | DateColumn | BooleanColumn | DictionaryColumn;
 
@@ -82,6 +84,10 @@ export function categoryColumn(name: string, input: ArrayLike<string | null>): D
     valid[i] = 1;
   }
   return { kind: 'category', name, codes, valid, dictionary: [...lookup.keys()] };
+}
+
+export function booleanColumn(name: string, input: ArrayLike<boolean | null>): BooleanColumn {
+  return { kind: 'boolean', name, values: Uint8Array.from(input, (v) => (v ? 1 : 0)), valid: Uint8Array.from(input, (v) => (v === null ? 0 : 1)) };
 }
 
 /** Bytes held in typed arrays plus an estimate for dictionary strings. */

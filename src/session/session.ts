@@ -91,7 +91,7 @@ export const useSession = create<Session>((set, get) => {
         { fileName, buffer, sha256: hash, settings: base.settings, operations: base.history.slice(0, base.applied) },
         options,
       );
-      const project = projectSchema.parse({ ...base, id: crypto.randomUUID(), rows: result.overview.rows, columns: result.overview.columns.length });
+      const project = projectSchema.parse({ ...base, id: crypto.randomUUID(), rows: result.overview.rows, columns: result.overview.columns.length, descriptions: { ...result.report.descriptions, ...base.descriptions } });
       set({ open: { project, ...result, media: media ?? null } });
       await persist(project, buffer, media);
       return project.id;

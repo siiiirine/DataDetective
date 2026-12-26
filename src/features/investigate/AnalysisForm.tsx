@@ -1,8 +1,7 @@
 import { ArrowLeftRight } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { analysisSchema, type Analysis, type AnalysisMethod } from '@/core/investigation';
-import type { ColumnKind } from '@/core/project';
-import { fits, methodNeeds, recommendMethods } from '@/engine/analyse';
+import { fits, methodNeeds, possibleMethods, sideOf, type Side } from '@/engine/analyse';
 import type { ColumnProfile } from '@/engine/profile';
 import { methods } from '@/stats/methods';
 import { Button } from '@/ui/Button';
@@ -12,29 +11,17 @@ import { dataWorker } from '@/workers/clients';
 
 const nothing = '';
 
-/** The methods that can answer a question about these columns, recommended ones first. */
-function choices(outcome: ColumnKind, other: { kind: ColumnKind; groups: number } | null): { method: AnalysisMethod; reason: string }[] {
-  const recommended = recommendMethods(outcome, other?.kind ?? null, other?.groups ?? 0);
-  const possible = (Object.entries(methodNeeds) as [AnalysisMethod, (typeof methodNeeds)[AnalysisMethod]][])
-    .filter(([method, need]) => {
-      if (!fits(need.outcome, outcome)) return false;
-      if (other === null) return need.count[1] === 0;
-      if (need.count[1] === 0 || !fits(need.other, other.kind)) return false;
-      if ((method === 'welch-t' || method === 'mann-whitney') && other.groups !== 2) return false;
-      return !((method === 'fisher-exact' || method === 'two-proportions') && other.groups !== 2);
-    })
-    .map(([method]) => method);
-  return [
-    ...recommended.filter((r) => possible.includes(r.method)),
-    ...possible.filter((m) => !recommended.some((r) => r.method === m)).map((method) => ({ method, reason: methods[method].question })),
-  ];
-}
-
 export function AnalysisForm({ profiles, value, onChange, children }: { profiles: ColumnProfile[]; value: Analysis; onChange: (next: Analysis) => void; children: ReactNode }) {
   const usable = profiles.filter((p) => p.kind !== 'text' || p.missing > 0);
   const profile = (name: string) => profiles.find((p) => p.name === name);
-  const kindOf = (name: string, gaps: string | null): ColumnKind => (name === gaps ? 'boolean' : (profile(name)?.kind ?? 'text'));
-  const describe = (name: string | undefined, gaps: string | null) => (name ? { kind: kindOf(name, gaps), groups: name === gaps ? 2 : (profile(name)?.distinct ?? 0) } : null);
+  const side = (name: string, gaps: string | null): Side => (name === gaps ? { kind: 'boolean', groups: 2 } : profile(name) ? sideOf(profile(name)!) : { kind: 'text', groups: 0 });
+  const choices = ({ outcome, others, gaps }: Analysis) => possibleMethods(side(outcome, gaps), others[0] ? side(others[0], gaps) : null);
+  /** Whether a column can be added after the first one. */
+  const joins = (method: AnalysisMethod, name: string, gaps: string | null) => {
+    const { other, rest } = methodNeeds[method];
+    const { kind, groups, ordered } = side(name, gaps);
+    return groups > 1 && !(kind === 'category' && !ordered && groups > 20) && fits(rest ?? other, kind, ordered);
+  };
 
   /** Keeps the chosen method when it still applies, and otherwise takes the recommended one. */
   const change = (next: Partial<Analysis>) => {
@@ -42,19 +29,23 @@ export function AnalysisForm({ profiles, value, onChange, children }: { profiles
     if (merged.gaps && merged.gaps !== merged.outcome && !merged.others.includes(merged.gaps)) merged.gaps = null;
     // Only the gaps of a free-text column can be studied.
     for (const name of [merged.outcome, ...merged.others]) if (profile(name)?.kind === 'text') merged.gaps = name;
-    const valid = choices(kindOf(merged.outcome, merged.gaps), describe(merged.others[0], merged.gaps));
+    const valid = choices(merged);
     if (!valid.some((v) => v.method === merged.method)) merged.method = valid[0]?.method ?? merged.method;
-    if (merged.method !== 'regression') merged.others = merged.others.slice(0, 1);
+    // Without a method that fits, the chosen column stays, so that the form can say so and offer to swap the two.
+    merged.others = valid.length ? merged.others.filter((name, i) => i === 0 || joins(merged.method, name, merged.gaps)).slice(0, methodNeeds[merged.method].count[1]) : merged.others.slice(0, 1);
     onChange(analysisSchema.parse(merged));
   };
 
   const first = value.others[0];
-  const options = choices(kindOf(value.outcome, value.gaps), describe(first, value.gaps));
+  const options = choices(value);
   const chosen = options.find((o) => o.method === value.method);
   const need = methodNeeds[value.method];
   const withGaps = [value.outcome, first].filter((name): name is string => !!name && (profile(name)?.missing ?? 0) > 0);
-  const labels = useQuery(value.outcome, (o) => (value.method === 'one-proportion' ? dataWorker.call('labels', { column: value.outcome }, o) : Promise.resolve([])));
-  const needsLabels = value.method === 'one-proportion' && value.gaps !== value.outcome;
+  const counts = ['one-proportion', 'mcnemar', 'logistic'].includes(value.method);
+  const labels = useQuery(JSON.stringify([value.outcome, counts]), (o) => (counts ? dataWorker.call('labels', { column: value.outcome }, o) : Promise.resolve([])));
+  const needsLabels = counts && value.gaps !== value.outcome;
+  const more = need.count[1] > 1;
+  const model = value.method === 'regression' || value.method === 'logistic';
 
   return (
     <div className="grid gap-4">
@@ -67,7 +58,7 @@ export function AnalysisForm({ profiles, value, onChange, children }: { profiles
           </Select>
         </Field>
         <Field label="Compared with">
-          <Select className="max-w-60" value={first ?? nothing} onChange={(e) => change({ others: e.target.value === nothing ? [] : [e.target.value] })}>
+          <Select className="max-w-60" value={first ?? nothing} onChange={(e) => change({ others: e.target.value === nothing ? [] : [e.target.value, ...value.others.slice(1).filter((o) => o !== e.target.value)] })}>
             <option value={nothing}>Nothing else</option>
             {usable
               .filter((p) => p.name !== value.outcome)
@@ -93,7 +84,8 @@ export function AnalysisForm({ profiles, value, onChange, children }: { profiles
         )}
         {needsLabels && (
           <Field label="Count">
-            <Select className="max-w-52" value={value.success ?? labels.data?.[0] ?? ''} onChange={(e) => change({ success: e.target.value })}>
+            <Select className="max-w-52" value={value.success ?? (value.method === 'one-proportion' ? labels.data?.[0] : undefined) ?? ''} onChange={(e) => change({ success: e.target.value || null })}>
+              {value.method !== 'one-proportion' && <option value="">Choose for me</option>}
               {(labels.data ?? []).map((label) => (
                 <option key={label}>{label}</option>
               ))}
@@ -132,27 +124,31 @@ export function AnalysisForm({ profiles, value, onChange, children }: { profiles
           ))}
         </div>
       )}
-      {value.method === 'regression' && chosen && (
+      {more && chosen && (
         <fieldset className="text-sm">
-          <legend className="text-muted">Also include these columns, so their effect is held constant</legend>
+          <legend className="text-muted">{need.also}</legend>
           <div className="mt-2 flex flex-wrap gap-x-5 gap-y-2">
             {profiles
-              .filter((p) => p.kind !== 'text' && p.name !== value.outcome && p.name !== first && !(p.kind === 'category' && p.distinct > 20) && p.distinct > 1)
+              .filter((p) => p.name !== value.outcome && p.name !== first && joins(value.method, p.name, value.gaps))
               .map((p) => (
                 <label key={p.name} className="flex items-center gap-2">
                   <input
                     type="checkbox"
                     checked={value.others.includes(p.name)}
-                    onChange={(e) => change({ others: e.target.checked ? [...value.others, p.name] : value.others.filter((o) => o !== p.name) })}
+                    disabled={!value.others.includes(p.name) && value.others.length >= need.count[1] && need.count[1] > 2}
+                    onChange={(e) => change({ others: e.target.checked ? [...value.others.slice(0, need.count[1] - 1), p.name] : value.others.filter((o) => o !== p.name) })}
                   />
                   {p.name}
                 </label>
               ))}
           </div>
-          <label className="mt-3 flex items-center gap-2">
-            <input type="checkbox" checked={value.curved} onChange={(e) => change({ curved: e.target.checked })} />
-            Allow number columns to follow a curve
-          </label>
+          {value.others.length > 1 && /order they were taken/.test(need.also ?? '') && <p className="mt-3">Order used: {[value.outcome, ...value.others.filter((name) => fits(need.rest ?? need.other, side(name, value.gaps).kind, side(name, value.gaps).ordered))].join(', ')}</p>}
+          {model && (
+            <label className="mt-3 flex items-center gap-2">
+              <input type="checkbox" checked={value.curved} onChange={(e) => change({ curved: e.target.checked })} />
+              Allow number columns to follow a curve
+            </label>
+          )}
         </fieldset>
       )}
       <div className="flex flex-wrap items-center gap-3">{children}</div>

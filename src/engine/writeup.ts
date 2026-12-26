@@ -6,14 +6,15 @@ import { describeOperation } from '@/operations/apply';
 import type { Totals } from '@/operations/preview';
 import { methods } from '@/stats/methods';
 import type { Project } from '@/storage/projects';
-import type { ColumnProfile } from './profile';
+import { inLevels, type ColumnProfile } from './profile';
 
 const symbols: Partial<Record<AnalysisMethod, string>> = {
   'one-sample-t': 't', 'paired-t': 't', 'welch-t': 't', 'mann-whitney': 'U', wilcoxon: 'W', anova: 'F', 'welch-anova': 'F', 'brown-forsythe': 'F', 'kruskal-wallis': 'H',
   'chi-square': 'χ²', 'two-proportions': 'z', regression: 'F', normality: 'K²',
+  'two-way-anova': 'F', ancova: 'F', 'repeated-anova': 'F', 'mixed-anova': 'F', friedman: 'χ²', logistic: 'χ²',
 };
 /** Quantities that cannot exceed 1 are written without a zero before the point, as APA style asks. */
-const bounded = new Set(['Eta squared', 'Epsilon squared', "Cramér's V (bias-corrected)", "Pearson's r", "Spearman's ρ", "Kendall's τ-b", 'R²', 'Rank-biserial correlation', 'Matched rank-biserial correlation']);
+const bounded = new Set(['Eta squared', 'Epsilon squared', "Cramér's V (bias-corrected)", "Pearson's r", "Spearman's ρ", "Kendall's τ-b", 'R²', 'Rank-biserial correlation', 'Matched rank-biserial correlation', 'Partial eta squared', "Kendall's W", "Cronbach's alpha", "McFadden's R²", 'Change in the share']);
 
 const minus = (text: string) => text.replace(/^-/, '−');
 const fixed = (value: number, digits = 2) => minus(Math.abs(value) >= 1e6 || (value !== 0 && Math.abs(value) < 0.005) ? String(Number(value.toPrecision(2))) : value.toFixed(digits));
@@ -116,7 +117,7 @@ export function dataDictionary(profiles: ColumnProfile[], descriptions: Record<s
       : p.dates
         ? `${formatDate(p.dates.min)} to ${formatDate(p.dates.max)}`
         : p.top?.length && p.kind !== 'text'
-          ? `${p.top.slice(0, 6).map((t) => t.value).join(', ')}${p.distinct > 6 ? ` and ${n(p.distinct - 6)} more` : ''}`
+          ? `${inLevels(p).slice(0, 6).map((t) => t.value).join(', ')}${p.distinct > 6 ? ` and ${n(p.distinct - 6)} more` : ''}`
           : `${n(p.distinct)} different texts`,
     missing: p.missing,
   }));

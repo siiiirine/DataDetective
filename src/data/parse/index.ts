@@ -7,7 +7,7 @@ import { parseDelimited } from './delimited';
 import { decodeText } from './encoding';
 import type { MalformedRecord, RawTable } from './raw';
 
-export type FileFormat = 'csv' | 'xlsx' | 'json' | 'parquet';
+export type FileFormat = 'csv' | 'xlsx' | 'json' | 'parquet' | 'sav';
 
 export interface ImportReport {
   format: FileFormat;
@@ -15,6 +15,10 @@ export interface ImportReport {
   encoding?: string;
   delimiter?: string;
   header?: boolean;
+  /** Rows above the table that were left out, counting blank ones. */
+  skip?: number;
+  above?: string[];
+  descriptions?: Record<string, string>;
   sheet?: string;
   sheets?: string[];
   malformedCount: number;
@@ -28,10 +32,22 @@ type Tick = (label: string, fraction: number | null) => Promise<void>;
 
 export function detectFormat(fileName: string, bytes: Uint8Array): FileFormat {
   const starts = (...expected: number[]) => expected.every((byte, i) => bytes[i] === byte);
+  const kind = /\.([a-z0-9]+)$/i.exec(fileName)?.[1]?.toLowerCase() ?? '';
+  const refuse = (message: string): never => {
+    throw new AppError('unsupported', message);
+  };
   if (starts(0x50, 0x41, 0x52, 0x31)) return 'parquet';
+  if (starts(0x24, 0x46, 0x4c, 0x32) || starts(0x24, 0x46, 0x4c, 0x33)) return 'sav';
+  if (kind === 'dta') refuse('Stata files cannot be read directly. In Stata, choose File, Export, "Text data (delimited)", and open the .csv file here.');
+  if (kind === 'sas7bdat' || kind === 'xpt') refuse('SAS files cannot be read directly. Export the table from SAS as .csv or .xlsx and open that.');
+  if (kind === 'por') refuse('Portable SPSS files cannot be read directly. In SPSS, choose File, Save As, and save it as .sav.');
+  if (kind === 'rds' || kind === 'rdata') refuse('R files cannot be read directly. In R, run write.csv(your_table, "data.csv", row.names = FALSE) and open the new file.');
+  if (starts(0x25, 0x50, 0x44, 0x46)) refuse('This is a PDF. A table can only be read from a spreadsheet or text file: copy it into a spreadsheet and save that, or paste the copied cells on the first page.');
   if (starts(0x50, 0x4b, 0x03, 0x04)) {
     if (/\.(xlsx|xlsm)$/i.test(fileName)) return 'xlsx';
-    throw new AppError('unsupported', 'This is a zip archive. Extract it and open the file inside.');
+    if (/^(docx|pptx|odt|odp|pages)$/.test(kind)) refuse('This is a document, not a table. Copy the table out of it and paste the cells on the first page.');
+    if (/^(ods|numbers)$/.test(kind)) refuse('This kind of spreadsheet cannot be read. Save it as .xlsx or .csv and open that.');
+    return refuse('This is a zip archive. Extract it and open the file inside.');
   }
   if (starts(0xd0, 0xcf, 0x11, 0xe0)) {
     throw new AppError('unsupported', 'Old Excel files (.xls) are not supported. Save the workbook as .xlsx and open that.');
@@ -68,6 +84,7 @@ export async function importFile(
       table = parsed;
       used.delimiter = parsed.delimiter;
       used.header = parsed.header;
+      used.skip = parsed.skip;
     }
     if (uncertain) table.notices.unshift(`The text encoding was guessed as ${encoding}. Check accented letters.`);
     if (replaced) table.notices.unshift(`${replaced} characters could not be read with the ${encoding} encoding.`);
@@ -78,10 +95,13 @@ export async function importFile(
     });
     const sheet = settings.sheet === undefined ? (sheets.find((s) => s.data.length > 0) ?? sheets[0]) : sheets.find((s) => s.sheet === settings.sheet);
     if (!sheet) throw new AppError('invalid-input', `There is no sheet named "${settings.sheet ?? ''}".`);
-    const parsed = tableFromGrid(sheet.data, settings.header);
+    const parsed = tableFromGrid(sheet.data, settings.header, settings.skip);
     table = parsed;
-    Object.assign(used, { header: parsed.header, sheet: sheet.sheet, sheets: sheets.map((s) => s.sheet) });
+    Object.assign(used, { header: parsed.header, skip: parsed.skip, sheet: sheet.sheet, sheets: sheets.map((s) => s.sheet) });
     table.notices.push('Formulas are read as their last saved result. A formula saved without one appears as missing.');
+  } else if (format === 'sav') {
+    const { readSav } = await import('./sav');
+    table = await readSav(buffer, (fraction) => tick('Reading rows', fraction));
   } else {
     const [{ parquetReadObjects }, { compressors }] = await Promise.all([import('hyparquet'), import('hyparquet-compressors')]);
     const rows = await parquetReadObjects({ file: buffer, compressors }).catch((error: unknown) => {
@@ -101,6 +121,7 @@ export async function importFile(
     columns.push(column);
     inferences[raw.name] = inference;
   }
-  const { malformed, malformedCount, notices } = table;
+  const { malformed, malformedCount, notices, above, descriptions } = table;
+  Object.assign(used, above?.length ? { above } : {}, descriptions ? { descriptions } : {});
   return { dataset: createDataset(columns), report: { format, ...used, malformed, malformedCount, notices, inferences: { ...inferences } } };
 }

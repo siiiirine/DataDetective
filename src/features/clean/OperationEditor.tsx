@@ -1,7 +1,8 @@
-import { X } from 'lucide-react';
-import { useDeferredValue, useState } from 'react';
+import { ArrowDown, ArrowUp, X } from 'lucide-react';
+import { useDeferredValue, useEffect, useEffectEvent, useState } from 'react';
 import { columnKinds, type TypeChoice } from '@/core/project';
-import { describeOperation } from '@/operations/apply';
+import { describeOperation, splitAnswers } from '@/operations/apply';
+import type { ReactNode } from 'react';
 import type { Preview } from '@/operations/preview';
 import { operationSchema, type NewColumn, type Operation } from '@/operations/schema';
 import { useSession } from '@/session/session';
@@ -14,12 +15,13 @@ import { ProgressNotice } from '@/ui/ProgressNotice';
 import { useQuery } from '@/ui/useQuery';
 import { dataWorker } from '@/workers/clients';
 import { ProfileSide } from './ProfileSide';
-import { sourceKinds, startOperation, startSource, suits, type ColumnInfo } from './choices';
+import { joinsScore, scorable, scoreOf, sourceKinds, startOperation, startSource, suits, type ColumnInfo } from './choices';
 
 /** Removes entries still being typed. Returns null while the operation is incomplete. */
 function ready(op: Operation): Operation | null {
   let next = op;
   if (op.type === 'mark-missing') next = { ...op, values: op.values.map((v) => v.trim()).filter(Boolean) };
+  if (op.type === 'drop-labelled-rows') next = { ...op, labels: op.labels.map((v) => v.trim()).filter(Boolean) };
   if (op.type === 'merge-labels') next = { ...op, mapping: op.mapping.filter((m) => m.from !== '' && m.to.trim() !== '' && m.from !== m.to) };
   if (op.type === 'filter-rows') next = { ...op, filters: completeFilters(op.filters) };
   if (op.type === 'fill-constant' && op.value.trim() === '') return null;
@@ -83,9 +85,10 @@ function Fields({ op, columns, onChange }: { op: Operation; columns: ColumnInfo[
         value={op.column}
         onChange={(e) => {
           const chosen = columns.find((c) => c.name === e.target.value)!;
+          if (chosen.name === op.column) return;
           const fresh = startOperation(op.type, [chosen]);
           // Settings that depend on the column start again; the others are kept.
-          onChange(['fill-missing', 'merge-labels', 'rename-column'].includes(op.type) ? fresh : ({ ...op, column: chosen.name }));
+          onChange(['fill-missing', 'merge-labels', 'rename-column', 'order-labels', 'split-choices'].includes(op.type) ? fresh : ({ ...op, column: chosen.name }));
         }}
       >
         {usable.map((c) => (
@@ -102,8 +105,36 @@ function Fields({ op, columns, onChange }: { op: Operation; columns: ColumnInfo[
     case 'drop-duplicates':
       return <p className="text-sm text-muted">Rows count as repeated only if every column matches.</p>;
     case 'clear-unreadable':
-    case 'extract-number':
       return column;
+    case 'extract-number':
+      return (
+        <>
+          {column}
+          <Field label="Commas mark">
+            <Select value={op.comma ?? 'thousands'} onChange={(e) => onChange({ ...op, comma: e.target.value as 'decimal' })}>
+              <option value="thousands">Thousands, as in 1,200</option>
+              <option value="decimal">Decimals, as in 2,5</option>
+            </Select>
+          </Field>
+          <label className="flex items-center gap-2 py-2 text-sm">
+            <input type="checkbox" className="accent-action" checked={op.loose ?? false} onChange={(e) => onChange({ ...op, loose: e.target.checked })} />
+            Also read “about 12”, and 5-10 as its middle
+          </label>
+        </>
+      );
+    case 'order-labels':
+      return <OrderFields key={op.column} op={op} column={column} onChange={onChange} />;
+    case 'split-choices':
+      return <ChoiceFields key={op.column} op={op} column={column} onChange={onChange} />;
+    case 'drop-labelled-rows':
+      return (
+        <>
+          {column}
+          <Field label="Labels of the rows to remove, separated by semicolons">
+            <TextInput value={op.labels.join(';')} className="w-72 max-w-full" onChange={(e) => onChange({ ...op, labels: e.target.value.split(';') })} />
+          </Field>
+        </>
+      );
     case 'fill-missing':
       return (
         <>
@@ -267,11 +298,102 @@ function Fields({ op, columns, onChange }: { op: Operation; columns: ColumnInfo[
   }
 }
 
+const labelsOf = (column: string) => (options: Parameters<typeof dataWorker.call>[2]) => dataWorker.call('labels', { column }, options);
+
+/** The answers as a list from lowest to highest, moved with buttons so that it works by keyboard and touch. */
+function OrderFields({ op, column, onChange }: { op: Extract<Operation, { type: 'order-labels' }>; column: ReactNode; onChange: (op: Operation) => void }) {
+  const all = useQuery(op.column, labelsOf(op.column));
+  const fill = useEffectEvent((labels: string[]) => {
+    if (!op.labels.length && labels.length <= 100) onChange({ ...op, labels: [...labels].sort(new Intl.Collator('en', { numeric: true }).compare) });
+  });
+  useEffect(() => {
+    if (all.data) fill(all.data);
+  }, [all.data]);
+  const move = (from: number, to: number) => {
+    const labels = [...op.labels];
+    labels.splice(to, 0, ...labels.splice(from, 1));
+    onChange({ ...op, labels });
+  };
+  const left = (all.data ?? []).filter((label) => !op.labels.includes(label));
+  const button = 'rounded p-1.5 text-muted hover:text-ink disabled:opacity-30';
+  return (
+    <div className="grid gap-3">
+      <div className="justify-self-start">{column}</div>
+      <p className="text-sm text-muted">Put the lowest answer first. Leave out answers that have no place in the order, such as “Not applicable”.</p>
+      <ol className="grid max-h-80 gap-1 overflow-auto p-1 text-sm">
+        {op.labels.map((label, i) => (
+          <li key={label} className="flex items-center gap-1 rounded border border-line bg-canvas pl-3">
+            <span className="w-6 shrink-0 font-mono text-muted">{i + 1}</span>
+            <span className="min-w-0 flex-1 truncate">{label}</span>
+            <button type="button" className={button} disabled={i === 0} aria-label={`Move ${label} up`} onClick={() => move(i, i - 1)}>
+              <ArrowUp size={16} aria-hidden />
+            </button>
+            <button type="button" className={button} disabled={i === op.labels.length - 1} aria-label={`Move ${label} down`} onClick={() => move(i, i + 1)}>
+              <ArrowDown size={16} aria-hidden />
+            </button>
+            <button type="button" className={button} disabled={op.labels.length <= 2} aria-label={`Leave out ${label}`} onClick={() => onChange({ ...op, labels: op.labels.filter((l) => l !== label) })}>
+              <X size={16} aria-hidden />
+            </button>
+          </li>
+        ))}
+      </ol>
+      {op.labels.length > 0 && left.length > 0 && left.length <= 30 && (
+        <p className="flex flex-wrap items-center gap-2 text-sm text-muted">
+          Left out:
+          {left.map((label) => (
+            <Button key={label} variant="secondary" onClick={() => onChange({ ...op, labels: [...op.labels, label] })}>
+              Add {label}
+            </Button>
+          ))}
+        </p>
+      )}
+    </div>
+  );
+}
+
+const separators: Record<string, string> = { ', ': 'Comma', ';': 'Semicolon', ' | ': 'Vertical bar', '/': 'Slash', '\n': 'New line' };
+function ChoiceFields({ op, column, onChange }: { op: Extract<Operation, { type: 'split-choices' }>; column: ReactNode; onChange: (op: Operation) => void }) {
+  const all = useQuery(op.column, labelsOf(op.column));
+  const found = [...new Set((all.data ?? []).flatMap((label) => splitAnswers(label, op.separator)))];
+  const fill = useEffectEvent(() => {
+    if (!op.options.length && found.length <= 40) onChange({ ...op, options: found });
+  });
+  useEffect(() => {
+    if (all.data) fill();
+  }, [all.data, op.separator]);
+  return (
+    <div className="grid gap-3">
+      <div className="flex flex-wrap items-end gap-4">
+        {column}
+        <Field label="Answers are separated by">
+          <Select value={op.separator} onChange={(e) => onChange({ ...op, separator: e.target.value, options: [] })}>
+            {Object.entries({ ...separators, ...(separators[op.separator] ? {} : { [op.separator]: op.separator }) }).map(([value, label]) => (
+              <option key={value} value={value}>
+                {label}
+              </option>
+            ))}
+          </Select>
+        </Field>
+      </div>
+      {found.length > 40 && <p className="text-sm text-muted">This gives {found.length} different answers. The limit is 40, so choose the ones that matter.</p>}
+      <fieldset className="grid max-h-56 gap-x-6 gap-y-1.5 overflow-auto text-sm sm:grid-cols-2">
+        <legend className="mb-1.5 text-muted">Create a column for</legend>
+        {found.slice(0, 200).map((option) => (
+          <label key={option} className="flex items-center gap-2">
+            <input type="checkbox" className="accent-action" checked={op.options.includes(option)} onChange={(e) => onChange({ ...op, options: e.target.checked ? [...op.options, option] : op.options.filter((o) => o !== option) })} />
+            <span className="truncate">{option}</span>
+          </label>
+        ))}
+      </fieldset>
+    </div>
+  );
+}
+
 function SourceFields({ op, columns, onChange }: { op: Extract<Operation, { type: 'add-column' }>; columns: ColumnInfo[]; onChange: (op: Operation) => void }) {
   const { from } = op;
   const [cuts, setCuts] = useState('');
   const set = (next: NewColumn) => onChange({ ...op, from: next });
-  const usable = columns.filter((c) => sourceKinds[from.kind].needs.includes(c.kind));
+  const usable = from.kind === 'score' ? columns.filter(scorable) : columns.filter((c) => sourceKinds[from.kind].needs.includes(c.kind));
   const pick = (label: string, value: string, use: (name: string) => void) => (
     <Field label={label}>
       <Select className="max-w-52" value={value} onChange={(e) => use(e.target.value)}>
@@ -289,13 +411,14 @@ function SourceFields({ op, columns, onChange }: { op: Extract<Operation, { type
       <Field label="Made from">
         <Select value={from.kind} onChange={(e) => set(startSource(e.target.value as NewColumn['kind'], columns))}>
           {Object.entries(sourceKinds).map(([kind, { label, needs }]) => (
-            <option key={kind} value={kind} disabled={!columns.some((c) => needs.includes(c.kind))}>
+            <option key={kind} value={kind} disabled={!columns.some((c) => (kind === 'score' ? scorable(c) : needs.includes(c.kind)))}>
               {label}
             </option>
           ))}
         </Select>
       </Field>
-      {pick('Column', from.column, (name) => set({ ...from, column: name }))}
+      {pick(from.kind === 'score' ? 'First question' : 'Column', from.column, (name) => set(from.kind === 'score' ? scoreOf(name, from.with, columns, from) : { ...from, column: name }))}
+      {from.kind === 'score' && <ScoreFields from={from} columns={columns} onChange={set} />}
       {from.kind === 'date-part' && (
         <Field label="Part">
           <Select value={from.part} onChange={(e) => set({ ...from, part: e.target.value as typeof from.part })}>
@@ -345,6 +468,50 @@ function SourceFields({ op, columns, onChange }: { op: Extract<Operation, { type
   );
 }
 
+function ScoreFields({ from, columns, onChange }: { from: Extract<NewColumn, { kind: 'score' }>; columns: ColumnInfo[]; onChange: (next: NewColumn) => void }) {
+  const first = columns.find((c) => c.name === from.column);
+  const partners = columns.filter((c) => c.name !== from.column && joinsScore(first, c));
+  const chosen = [from.column, ...from.with];
+  const box = (label: string, name: string, checked: boolean, change: (on: boolean) => void) => (
+    <label key={name} className="flex items-center gap-2">
+      <input type="checkbox" className="accent-action" checked={checked} onChange={(e) => change(e.target.checked)} />
+      <span className="truncate">{label}</span>
+    </label>
+  );
+  return (
+    <>
+      <Field label="Score">
+        <Select value={from.method} onChange={(e) => onChange({ ...from, method: e.target.value as 'mean' })}>
+          <option value="mean">Average of the answers</option>
+          <option value="sum">Sum of the answers</option>
+        </Select>
+      </Field>
+      <div className="grid w-full gap-4 text-sm sm:grid-cols-2">
+        <fieldset className="grid max-h-56 content-start gap-1.5 overflow-auto">
+          <legend className="mb-1.5 text-muted">Other questions of the score</legend>
+          {partners.length === 0 && <p>No other column uses the same answers.</p>}
+          {partners.map(({ name }) => box(name, name, from.with.includes(name), (on) => onChange(scoreOf(from.column, on ? [...from.with, name] : from.with.filter((n) => n !== name), columns, from))))}
+        </fieldset>
+        <fieldset className="grid max-h-56 content-start gap-1.5 overflow-auto">
+          <legend className="mb-1.5 text-muted">Reverse questions worded the other way round</legend>
+          {chosen.map((name) => box(`Reverse ${name}`, name, from.reversed.includes(name), (on) => onChange({ ...from, reversed: on ? [...from.reversed, name] : from.reversed.filter((n) => n !== name) })))}
+        </fieldset>
+      </div>
+      {!from.levels && from.reversed.length > 0 && (
+        <>
+          <Field label="Lowest possible answer">
+            <TextInput type="number" step="any" className="w-28" value={Number.isNaN(from.low) ? '' : from.low} onChange={(e) => onChange({ ...from, low: e.target.valueAsNumber })} />
+          </Field>
+          <Field label="Highest possible answer">
+            <TextInput type="number" step="any" className="w-28" value={Number.isNaN(from.high) ? '' : from.high} onChange={(e) => onChange({ ...from, high: e.target.valueAsNumber })} />
+          </Field>
+        </>
+      )}
+      {from.levels && <p className="w-full text-sm text-muted">Answers count as {from.levels.map((label, i) => `${label} = ${i + 1}`).join(', ')}.</p>}
+    </>
+  );
+}
+
 const shown = (value: string | null) => (value === null ? <span className="text-muted">missing</span> : <span className="whitespace-pre">{value}</span>);
 
 function PreviewView({ preview: p, stale }: { preview: Preview; stale: boolean }) {
@@ -355,7 +522,7 @@ function PreviewView({ preview: p, stale }: { preview: Preview; stale: boolean }
       <p className="font-medium">
         {p.rowsRemoved > 0 && `${plural(p.rowsRemoved, 'row')} of ${count(p.rowsBefore)} (${percent(p.rowsRemoved, p.rowsBefore)}) would be removed. `}
         {p.cellsChanged > 0 && `${plural(p.cellsChanged, 'cell')} would change in ${plural(p.columnsAffected.length, 'column')}. `}
-        {p.added && `The new column ${p.added.name} would be added. The others stay as they are. `}
+        {p.added && `The new ${p.addedNames.length > 1 ? `columns ${p.addedNames.slice(0, 3).join(', ')}${p.addedNames.length > 3 ? ` and ${p.addedNames.length - 3} more` : ''}` : `column ${p.added.name}`} would be added. The others stay as they are. `}
         {!p.added && p.cellsChanged === 0 && p.rowsRemoved === 0 && `${plural(p.columnsAffected.length, 'column')} would change.`}
       </p>
       {p.examples.length > 0 && (
@@ -395,7 +562,7 @@ function PreviewView({ preview: p, stale }: { preview: Preview; stale: boolean }
       )}
       {p.added && (
         <div className="max-w-sm">
-          <ProfileSide title="New column" profile={p.added} />
+          <ProfileSide title={p.addedNames.length > 1 ? p.added.name : 'New column'} profile={p.added} />
         </div>
       )}
       {p.comparison && p.cellsChanged > 0 && (

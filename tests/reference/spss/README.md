@@ -1,0 +1,1 @@
+Made-up answers of 40 students, written by the R package haven 2.5 as an uncompressed-text (`survey.sav`) and a compressed (`survey.zsav`) SPSS file. `survey.csv` holds what haven reads back, with labels in place of their codes.

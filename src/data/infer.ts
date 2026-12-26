@@ -1,13 +1,16 @@
 import type { ColumnKind, TypeChoice } from '@/core/project';
 import type { Column, Unreadable } from './column';
+import { findOrder } from './scales';
 import type { RawColumn } from './parse/raw';
 
 const plainNumber = /^[+-]?(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?$/;
 const thousands = /^[+-]?\d{1,3}(?:,\d{3})+(?:\.\d+)?$/;
 const decimalComma = /^[+-]?(?:\d+|\d{1,3}(?:\.\d{3})+),\d+$/;
+const spaced = /^[+-]?\d{1,3}(?:[ \u00a0\u202f]\d{3})+(?:[.,]\d+)?$/;
 
 export function parseNumber(input: string, comma: 'decimal' | 'thousands' = 'thousands'): number | null {
-  const text = input.trim();
+  let text = input.trim();
+  if (spaced.test(text)) text = text.replace(/[ \u00a0\u202f]/g, '');
   if (plainNumber.test(text)) return Number(text);
   if (comma === 'thousands' && thousands.test(text)) return Number(text.replaceAll(',', ''));
   if (comma === 'decimal' && decimalComma.test(text)) return Number(text.replaceAll('.', '').replace(',', '.'));
@@ -15,8 +18,12 @@ export function parseNumber(input: string, comma: 'decimal' | 'thousands' = 'tho
   return infinite ? (infinite[1] === '-' ? -Infinity : Infinity) : null;
 }
 
+const signs = /[$€£¥%]|(?<=\d\s?)(?:DA|DZD|EUR|USD|GBP|MAD|TND)$|^(?:DA|DZD|EUR|USD|GBP|MAD|TND)(?=\s?\d)/;
+/** Leaves out a sign such as €, wherever it stands. */
+export const withoutUnit = (text: string, unit: string | undefined) => (unit ? text.replace(unit, '').trim() : text);
+
 const months = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
-const time = String.raw`(?:[T ,]+(\d{1,2}):(\d{2})(?::(\d{2})(?:[.,](\d{1,9}))?)?\s*([AaPp][Mm])?\s*(Z|[+-]\d{2}:?\d{2})?)?`;
+const time = String.raw`(?:[T ,]+(\d{1,2}):(\d{2})(?::(\d{2})(?:[.,](\d{1,9}))?)?\s*([AaPp][Mm])?\s*(Z|(?:GMT|UTC)?[+-]\d{1,2}(?::?\d{2})?|GMT|UTC)?)?`;
 const yearFirst = new RegExp(String.raw`^(\d{4})([-/.])(\d{1,2})\2(\d{1,2})${time}$`);
 const yearLast = new RegExp(String.raw`^(\d{1,2})([-/.])(\d{1,2})\2(\d{4})${time}$`);
 const dayMonthName = new RegExp(String.raw`^(\d{1,2})[ -]([A-Za-z]{3,9})\.?,?[ -](\d{4})${time}$`);
@@ -70,10 +77,10 @@ function toMs(year: number, month: number, day: number, [h, m, s, fraction, half
   if (date.getUTCFullYear() !== year || date.getUTCMonth() !== month - 1 || date.getUTCDate() !== day) return null;
   const milli = Math.floor(Number(`0.${fraction ?? 0}`) * 1000);
   let ms = date.getTime() + ((hour * 60 + minute) * 60 + second) * 1000 + milli;
-  if (zone && zone !== 'Z') {
-    const digits = zone.replace(/\D/g, '');
-    const shift = (Number(digits.slice(0, 2)) * 60 + Number(digits.slice(2))) * 60_000;
-    ms += zone.startsWith('-') ? shift : -shift;
+  const offset = zone ? /([+-])(\d{1,2}):?(\d{2})?$/.exec(zone) : null;
+  if (offset) {
+    const shift = (Number(offset[2]) * 60 + Number(offset[3] ?? 0)) * 60_000;
+    ms += offset[1] === '-' ? shift : -shift;
   }
   return ms;
 }
@@ -109,10 +116,19 @@ export function inferColumn(raw: RawColumn, missingTokens: readonly string[], ch
   const share = (fits: (text: string) => boolean) =>
     total === 0 ? 0 : raw.dictionary.reduce((sum, text, i) => sum + (!isMissing[i] && fits(text) ? counts[i]! : 0), 0) / total;
 
-  const decided = choice
+  const decided: Decision = choice
     ? { ...choice, reason: 'You chose this type.', question: undefined }
-    : decide(raw.dictionary.filter((_, i) => !isMissing[i]), share, total);
+    : raw.labelled
+      ? { kind: 'category', reason: 'The file gives every value a label.' }
+      : decide(raw.dictionary.filter((_, i) => !isMissing[i]), share, total);
   const { column, fits } = convert(raw, isMissing, decided);
+  if (column.kind === 'category') {
+    const levels = raw.labelled?.levels ?? findOrder(column.dictionary);
+    if (levels && levels.length > 1) {
+      column.levels = levels;
+      decided.reason += ` They have an order: ${levels.join(' < ')}.`;
+    }
+  }
   const inference: Inference = {
     kind: decided.kind,
     confidence: total === 0 ? 1 : fits / total,
@@ -153,6 +169,17 @@ function decide(values: string[], share: (fits: (text: string) => boolean) => nu
     return { kind: 'number', comma: decimal ? 'decimal' : 'thousands', reason: `${percent(Math.max(plain, comma))} are numbers.${note}` };
   }
 
+  const unit = commonSign(values);
+  if (unit) {
+    const read = (mode: 'decimal' | 'thousands') => share((v) => parseNumber(withoutUnit(v, unit), mode) !== null);
+    const [plainUnit, commaUnit] = [read('thousands'), read('decimal')];
+    const best = Math.max(plainUnit, commaUnit);
+    if (best >= tolerance) {
+      const decimal = commaUnit > plainUnit;
+      return { kind: 'number', comma: decimal ? 'decimal' : 'thousands', unit, reason: `${percent(best)} are numbers once the “${unit}” is left out.${decimal ? ' Commas are read as decimals.' : ''}` };
+    }
+  }
+
   const dates = share((v) => parseDate(v) !== null);
   if (dates >= tolerance) {
     const ordered = values.filter((v) => parseDate(v)?.shape === 'order-dependent');
@@ -172,6 +199,17 @@ function decide(values: string[], share: (fits: (text: string) => boolean) => nu
     return { kind: 'date', reason: `${percent(dates)} are dates.` };
   }
   return labelKind(values, total);
+}
+
+/** The sign that at least half of the values carry. */
+function commonSign(values: string[]): string | null {
+  const counts = new Map<string, number>();
+  for (const value of values) {
+    const sign = signs.exec(value.trim())?.[0];
+    if (sign) counts.set(sign, (counts.get(sign) ?? 0) + 1);
+  }
+  const [best] = [...counts].sort((a, b) => b[1] - a[1]);
+  return best && best[1] >= values.length / 2 ? best[0] : null;
 }
 
 function labelKind(values: string[], total: number): Decision {
@@ -206,7 +244,7 @@ function convert(raw: RawColumn, isMissing: boolean[], choice: TypeChoice): { co
 
   const read: (text: string) => number | null =
     choice.kind === 'number'
-      ? (text) => parseNumber(text, choice.comma)
+      ? (text) => parseNumber(withoutUnit(text, choice.unit), choice.comma)
       : choice.kind === 'date'
         ? (text) => parseDate(text, choice.dateOrder)?.ms ?? null
         : (text) => {

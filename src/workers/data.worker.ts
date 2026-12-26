@@ -16,7 +16,7 @@ import { computePivot } from '@/engine/pivot';
 import { categoryCounts, profileDataset, type ColumnProfile } from '@/engine/profile';
 import { inspectQuality } from '@/engine/quality';
 import { buildSeries } from '@/engine/series';
-import { applyOperation, describeOperation } from '@/operations/apply';
+import { applyOperation, describeOperation, madeFrom } from '@/operations/apply';
 import { compareColumns, previewOperation, totals } from '@/operations/preview';
 import type { Operation } from '@/operations/schema';
 import { benchmark } from './benchmark';
@@ -81,7 +81,7 @@ function overview({ current, version }: State): Overview {
     version,
     rows: current.rowCount,
     bytes: byteSize(current),
-    columns: current.columns.map(({ name, kind }) => ({ name, kind })),
+    columns: current.columns.map((c) => ({ name: c.name, kind: c.kind, ...(c.kind === 'category' && c.levels ? { levels: c.levels } : {}) })),
   };
 }
 
@@ -158,7 +158,7 @@ serve<DataContract>(self, {
     const key = JSON.stringify([open.version, seed, part, sampleSize, maxColumns]);
     if (exploreCache?.key !== key) {
       const data = rowsFor(open, part);
-      const result = await explore(data, part ? profileDataset(data) : profiles(open), open.version, { seed, sampleSize, maxColumns, ...(part ? { part: part.use } : {}) }, async (label, fraction) => {
+      const result = await explore(data, part ? profileDataset(data) : profiles(open), open.version, { seed, sampleSize, maxColumns, made: madeFrom(open.operations.slice(0, open.stages.indexOf(open.current))), ...(part ? { part: part.use } : {}) }, async (label, fraction) => {
         context.report({ label, fraction });
         await context.checkpoint();
       });

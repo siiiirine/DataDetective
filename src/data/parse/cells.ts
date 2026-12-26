@@ -1,6 +1,6 @@
 import { AppError } from '@/core/errors';
 import { formatDate } from '../column';
-import { looksLikeHeader } from './delimited';
+import { aboveNotice, looksLikeHeader, rowsAbove } from './delimited';
 import { cleanNames, RawBuilder, type RawTable } from './raw';
 
 /** Text form used for all typed sources, so every format goes through the same type detection. */
@@ -13,15 +13,18 @@ export function canonicalText(value: unknown): string | null {
   return JSON.stringify(value, (_, inner: unknown) => (typeof inner === 'bigint' ? inner.toString() : inner)) ?? null;
 }
 
-export function tableFromGrid(grid: readonly (readonly unknown[])[], headerSetting?: boolean): RawTable & { header: boolean } {
+export function tableFromGrid(grid: readonly (readonly unknown[])[], headerSetting?: boolean, skipSetting?: number): RawTable & { header: boolean; skip: number } {
   const isBlank = (row: readonly unknown[]) => row.every((cell) => cell === null || cell === undefined || cell === '');
-  const start = grid.findIndex((row) => !isBlank(row));
+  const skip = skipSetting ?? (headerSetting === false ? 0 : rowsAbove(grid.slice(0, 200)));
+  const above = grid.slice(0, skip).flatMap((row) => row.map(canonicalText).filter((t) => t?.trim()).join(' ') || []);
+  const start = grid.findIndex((row, i) => i >= skip && !isBlank(row));
   if (start < 0) throw new AppError('invalid-input', 'This sheet is empty.');
   const first = grid[start]!;
   const header =
     headerSetting ?? (first.every((c) => c === null || typeof c === 'string') && looksLikeHeader(first.map((c) => canonicalText(c) ?? '')));
   const width = grid.reduce((max, row) => Math.max(max, row.length), 0);
   const { names, notices } = cleanNames(Array.from({ length: width }, (_, i) => (header ? canonicalText(first[i]) : null)));
+  notices.unshift(...aboveNotice(above));
   const builders = names.map(() => new RawBuilder());
   let blank = 0;
   let rowCount = 0;
@@ -35,7 +38,7 @@ export function tableFromGrid(grid: readonly (readonly unknown[])[], headerSetti
     rowCount++;
   }
   if (blank) notices.push(`${blank} blank ${blank === 1 ? 'row was' : 'rows were'} skipped.`);
-  return { columns: builders.map((b, i) => b.build(names[i]!)), rowCount, malformedCount: 0, malformed: [], notices, header };
+  return { columns: builders.map((b, i) => b.build(names[i]!)), rowCount, malformedCount: 0, malformed: [], notices, header, skip, above };
 }
 
 /** Builds columns from objects that may not all have the same keys. */

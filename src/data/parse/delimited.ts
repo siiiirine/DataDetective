@@ -37,6 +37,24 @@ export function detectDelimiter(text: string): string {
   return best.delimiter;
 }
 
+const filledCells = (row: readonly unknown[]) => row.filter((cell) => (typeof cell === 'string' ? cell.trim() !== '' : cell !== null && cell !== undefined)).length;
+/**
+ * How many rows stand above the table. Titles and notes fill one or two cells, while the header is as full as the rows under it.
+ * Without a clear header further down, nothing is skipped.
+ */
+export function rowsAbove(rows: readonly (readonly unknown[])[]): number {
+  const filled = rows.map(filledCells);
+  const first = filled.findIndex((n) => n > 0);
+  const usual = filled.filter((n) => n > 1).sort((a, b) => a - b);
+  if (first < 0 || usual.length < 2) return 0;
+  const full = Math.max(2, Math.ceil(0.6 * usual[Math.floor(usual.length / 2)]!));
+  if (filled[first]! >= full) return 0;
+  const at = filled.findIndex((n) => n >= full);
+  const cells = rows[at]?.map((cell) => (typeof cell === 'string' ? cell : typeof cell === 'number' ? String(cell) : ''));
+  return at > 0 && at <= 30 && cells && looksLikeHeader(cells) && filled.slice(at + 1).some((n) => n >= full) ? at : 0;
+}
+export const aboveNotice = (above: string[]) => (above.length ? [`${above.length} ${above.length === 1 ? 'row' : 'rows'} above the table ${above.length === 1 ? 'was' : 'were'} left out: ${above.slice(0, 3).map((t) => `“${t.slice(0, 80)}”`).join(', ')}${above.length > 3 ? ' and more' : ''}.`] : []);
+
 /** A header is a first row of distinct, non-empty labels with no numbers in it. */
 export function looksLikeHeader(first: readonly string[]): boolean {
   const cells = first.map((cell) => cell.trim());
@@ -47,9 +65,9 @@ export function looksLikeHeader(first: readonly string[]): boolean {
 
 export async function parseDelimited(
   input: string,
-  options: { delimiter?: string | undefined; header?: boolean | undefined },
+  options: { delimiter?: string | undefined; header?: boolean | undefined; skip?: number | undefined },
   tick: Tick = () => Promise.resolve(),
-): Promise<RawTable & { delimiter: string; header: boolean }> {
+): Promise<RawTable & { delimiter: string; header: boolean; skip: number }> {
   const text = input.includes('\r') ? input.replace(/\r\n?/g, '\n') : input;
   if (!text.trim()) throw new AppError('invalid-input', 'The file is empty.');
   if (text.includes('\0')) throw new AppError('invalid-input', 'This looks like a binary file, not a text table.');
@@ -60,6 +78,9 @@ export async function parseDelimited(
   let malformedCount = 0;
   let header = options.header;
   let names: { names: string[]; notices: string[] } | null = null;
+  let skip = options.skip ?? (header === false ? 0 : undefined);
+  let seen = 0;
+  const above: string[] = [];
   let rowCount = 0;
   let blankLines = 0;
   const report = (problem: string, cells: string[]) => {
@@ -81,8 +102,14 @@ export async function parseDelimited(
       continue;
     }
     const broken = new Set(errors.filter((e) => e.type === 'Quotes').map((e) => e.row));
+    skip ??= rowsAbove(data.slice(0, 200));
     for (let i = 0; i < data.length; i++) {
       const cells = data[i]!;
+      if (seen++ < skip) {
+        const text = cells.filter((c) => c.trim()).join(' ');
+        if (text) above.push(text);
+        continue;
+      }
       if (!names) {
         if (cells.length === 1 && cells[0] === '') continue;
         header ??= looksLikeHeader(cells);
@@ -109,7 +136,7 @@ export async function parseDelimited(
     await tick(position / text.length);
   }
   if (!names) throw new AppError('invalid-input', 'The file has no rows.');
-  const notices = [...names.notices];
+  const notices = [...aboveNotice(above), ...names.notices];
   if (blankLines) notices.push(`${blankLines} blank ${blankLines === 1 ? 'line was' : 'lines were'} skipped.`);
   return {
     columns: builders.map((builder, i) => builder.build(names.names[i]!)),
@@ -119,5 +146,7 @@ export async function parseDelimited(
     notices,
     delimiter,
     header: header ?? false,
+    skip: skip ?? 0,
+    above,
   };
 }

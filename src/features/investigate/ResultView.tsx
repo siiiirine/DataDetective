@@ -19,10 +19,16 @@ export function StatedResult({ finding: f, interpretation }: { finding: Finding;
     <>
       <p className="max-w-3xl leading-relaxed">{interpretation}</p>
       <p className="mt-2 text-sm text-muted">
-        {methods[f.method.id as AnalysisMethod].name}: p-value <span className="font-mono">{pValue(f.test!.p)}</span>
+        {methods[f.method.id as AnalysisMethod].name}:{' '}
+        {f.test && (
+          <>
+            p-value <span className="font-mono">{pValue(f.test.p)}</span>
+          </>
+        )}
         {f.effect && (
           <>
-            , {f.effect.name} <span className="font-mono">{short(f.effect.value)}</span>
+            {f.test && ', '}
+            {f.effect.name} <span className="font-mono">{short(f.effect.value)}</span>
             {interval && (
               <>
                 {' '}
@@ -38,7 +44,7 @@ export function StatedResult({ finding: f, interpretation }: { finding: Finding;
 }
 
 export function ResultView({ result }: { result: AnalysisResult }) {
-  const { finding: f, table, regression } = result;
+  const { finding: f, table, regression, pairs, chart } = result;
   const { columns } = useSession((s) => s.open!.overview);
   const info = methods[f.method.id as AnalysisMethod];
   const spec = chartForTest(f, columns);
@@ -50,11 +56,20 @@ export function ResultView({ result }: { result: AnalysisResult }) {
       </div>
       <Facts items={f.evidence.map(({ label, value }) => ({ label, value: typeof value === 'number' ? number(value) : value }))} />
       <DataTable label="Figures behind the result" columns={table.columns} rows={table.rows} />
+      {pairs && (
+        <div>
+          <h4 className="font-medium">{pairs.title}</h4>
+          <p className="mb-3 mt-1 max-w-3xl text-muted">{pairs.note}</p>
+          <DataTable label={pairs.title} columns={pairs.columns} rows={pairs.rows} />
+        </div>
+      )}
       {regression ? (
         <div className="grid gap-6 lg:grid-cols-2">
           <ChartView height={280} chart={points('Errors against predictions', 'Predicted value', 'Error', regression.fitted.map((x, i) => [x, regression.residuals[i]!]), 0, 'A good fit shows a shapeless band around zero. A curve or a funnel means the model misses something.')} />
           <ChartView height={280} chart={points('Shape of the errors', 'Expected from a normal distribution', 'Standardised error', regression.quantiles, 1, 'Points close to the dashed line mean the errors are roughly normal. Departures matter most for small samples.')} />
         </div>
+      ) : chart ? (
+        <ChartView height={300} chart={chart} />
       ) : (
         <LiveChart spec={spec} height={300} use={f.scope.part ?? 'explore'} />
       )}
@@ -63,12 +78,12 @@ export function ResultView({ result }: { result: AnalysisResult }) {
           <dt className="font-medium">Question</dt>
           <dd className="mt-1 text-muted">{info.question}</dd>
         </div>
-        <div>
+        {f.test && <div>
           <dt className="font-medium">What was compared</dt>
           <dd className="mt-1 text-muted">
             Null hypothesis: {info.nullHypothesis} Alternative: {info.alternative}
           </dd>
-        </div>
+        </div>}
         <div>
           <dt className="font-medium">Only valid if</dt>
           <dd>

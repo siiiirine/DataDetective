@@ -1,6 +1,7 @@
 import { AppError } from '@/core/errors';
+import { say } from '@/core/names';
 import {
-  categoryColumn, cellText, createDataset, numberColumn, findColumn, replaceColumn, selectRows,
+  booleanColumn, categoryColumn, cellText, createDataset, numberColumn, findColumn, replaceColumn, selectRows,
   type Column, type Dataset, type DictionaryColumn, type NumberColumn,
 } from '@/data/column';
 import { firstOccurrences } from '@/data/duplicates';
@@ -27,6 +28,9 @@ export const dependence: Record<OperationType, Dependence> = {
   'extract-number': 'rowwise',
   'trim-whitespace': 'rowwise',
   'merge-labels': 'rowwise',
+  'order-labels': 'rowwise',
+  'split-choices': 'rowwise',
+  'drop-labelled-rows': 'rowset',
   'drop-duplicates': 'rowset',
   'convert-type': 'rowwise',
   'cap-outliers': 'fitted',
@@ -41,55 +45,83 @@ export const dependence: Record<OperationType, Dependence> = {
 const invalid = (message: string) => new AppError('invalid-input', message);
 const list = (names: string[]) => (names.length > 3 ? `${names.slice(0, 3).join(', ')} and ${names.length - 3} more` : names.join(', '));
 
+/** For every calculated column, all columns that went into it, directly or through another one. Uses the current names. */
+export function madeFrom(operations: readonly Operation[]): Map<string, Set<string>> {
+  const made = new Map<string, Set<string>>();
+  for (const op of operations) {
+    if (op.type === 'add-column') {
+      const { from } = op;
+      const direct = [from.column, ...(from.kind === 'combine' ? [from.with] : from.kind === 'score' ? from.with : [])];
+      made.set(op.name, new Set(direct.flatMap((name) => [name, ...(made.get(name) ?? [])])));
+    } else if (op.type === 'rename-column') {
+      const own = made.get(op.column);
+      if (own) {
+        made.delete(op.column);
+        made.set(op.to, own);
+      }
+      for (const sources of made.values()) if (sources.delete(op.column)) sources.add(op.to);
+    }
+  }
+  return made;
+}
+
 export function describeOperation(op: Operation): string {
   switch (op.type) {
     case 'drop-missing-rows':
-      return `Remove rows where ${list(op.columns)} is missing`;
+      return `Remove rows where ${list(op.columns.map(say))} is missing`;
     case 'fill-missing':
-      return { mean: `Fill ${op.column} with its mean`, median: `Fill ${op.column} with its median`, mode: `Fill ${op.column} with its most frequent value`, forward: `Fill ${op.column} from the row above`, backward: `Fill ${op.column} from the row below` }[op.method];
+      return { mean: `Fill ${say(op.column)} with its mean`, median: `Fill ${say(op.column)} with its median`, mode: `Fill ${say(op.column)} with its most frequent value`, forward: `Fill ${say(op.column)} from the row above`, backward: `Fill ${say(op.column)} from the row below` }[op.method];
     case 'fill-constant':
-      return `Fill ${op.column} with "${op.value}"`;
+      return `Fill ${say(op.column)} with "${op.value}"`;
     case 'mark-missing':
-      return `Treat ${list(op.values.map((v) => `"${v}"`))} in ${op.column} as missing`;
+      return `Treat ${list(op.values.map((v) => `"${v}"`))} in ${say(op.column)} as missing`;
     case 'clear-unreadable':
-      return `Treat values of ${op.column} that do not fit its type as missing`;
+      return `Treat values of ${say(op.column)} that do not fit its type as missing`;
     case 'extract-number':
-      return `Read the numbers in ${op.column} without their units`;
+      return op.loose ? `Read the numbers in ${say(op.column)}, using the middle of ranges` : `Read the numbers in ${say(op.column)} without their units`;
     case 'trim-whitespace':
-      return `Remove extra spaces in ${list(op.columns)}`;
+      return `Remove extra spaces in ${list(op.columns.map(say))}`;
     case 'merge-labels':
-      return `Merge ${op.mapping.length} ${op.mapping.length === 1 ? 'label' : 'labels'} in ${op.column}`;
+      return `Merge ${op.mapping.length} ${op.mapping.length === 1 ? 'label' : 'labels'} in ${say(op.column)}`;
+    case 'order-labels':
+      return `Put the answers of ${say(op.column)} in order: ${op.labels.length > 5 ? `${op.labels[0]!} < … < ${op.labels.at(-1)!}` : op.labels.join(' < ')}`;
+    case 'split-choices':
+      return `Split the answers in ${say(op.column)} into ${op.options.length} yes/no ${op.options.length === 1 ? 'column' : 'columns'}`;
+    case 'drop-labelled-rows':
+      return `Remove rows where ${say(op.column)} is ${list(op.labels.map((v) => `"${v.slice(0, 60)}"`))}`;
     case 'drop-duplicates':
       return 'Remove repeated rows, keeping the first of each';
     case 'convert-type':
-      return `Change ${op.column} to ${op.to.kind === 'boolean' ? 'yes/no' : op.to.kind}`;
+      return `Change ${say(op.column)} to ${op.to.kind === 'boolean' ? 'yes/no' : op.to.kind}`;
     case 'cap-outliers':
-      return `Limit extreme values of ${op.column} to ${op.multiplier} × IQR from the quartiles`;
+      return `Limit extreme values of ${say(op.column)} to ${op.multiplier} × IQR from the quartiles`;
     case 'scale':
-      return { standard: `Standardise ${op.column} to mean 0 and deviation 1`, 'min-max': `Rescale ${op.column} to between 0 and 1`, robust: `Rescale ${op.column} by its median and IQR` }[op.method];
+      return { standard: `Standardise ${say(op.column)} to mean 0 and deviation 1`, 'min-max': `Rescale ${say(op.column)} to between 0 and 1`, robust: `Rescale ${say(op.column)} by its median and IQR` }[op.method];
     case 'transform':
-      return { log: `Take the logarithm of ${op.column}`, log1p: `Take the logarithm of ${op.column} + 1`, sqrt: `Take the square root of ${op.column}` }[op.method];
+      return { log: `Take the logarithm of ${say(op.column)}`, log1p: `Take the logarithm of ${say(op.column)} + 1`, sqrt: `Take the square root of ${say(op.column)}` }[op.method];
     case 'drop-columns':
-      return `Remove ${op.columns.length === 1 ? 'column' : 'columns'} ${list(op.columns)}`;
+      return `Remove ${op.columns.length === 1 ? 'column' : 'columns'} ${list(op.columns.map(say))}`;
     case 'filter-rows':
       return `Keep rows where ${describeFilters(op.filters)}`;
     case 'add-column':
-      return `Create ${op.name || 'a column'} from ${describeSource(op.from)}`;
+      return `Create ${op.name ? say(op.name) : 'a column'} from ${describeSource(op.from)}`;
     case 'rename-column':
-      return `Rename ${op.column} to ${op.to}`;
+      return `Rename ${say(op.column)} to ${say(op.to)}`;
   }
 }
 
 function describeSource(from: NewColumn): string {
   switch (from.kind) {
     case 'date-part':
-      return `the ${{ year: 'year', quarter: 'quarter', month: 'month', weekday: 'day of the week', day: 'day of the month', hour: 'hour' }[from.part]} of ${from.column}`;
+      return `the ${{ year: 'year', quarter: 'quarter', month: 'month', weekday: 'day of the week', day: 'day of the month', hour: 'hour' }[from.part]} of ${say(from.column)}`;
     case 'combine':
-      return `${from.column} ${{ plus: '+', minus: '−', times: '×', divided: '÷' }[from.by]} ${from.with}`;
+      return `${say(from.column)} ${{ plus: '+', minus: '−', times: '×', divided: '÷' }[from.by]} ${say(from.with)}`;
     case 'ranges':
-      return `ranges of ${from.column}`;
+      return `ranges of ${say(from.column)}`;
+    case 'score':
+      return `the ${from.method === 'mean' ? 'average' : 'sum'} of ${list([from.column, ...from.with].map(say))}${from.reversed.length ? `, with ${list(from.reversed.map(say))} reversed` : ''}`;
     case 'text-size':
-      return `the number of ${from.unit} in ${from.column}`;
+      return `the number of ${from.unit} in ${say(from.column)}`;
   }
 }
 
@@ -112,6 +144,26 @@ function newColumn(data: Dataset, name: string, from: NewColumn): Column {
     const { codes, dictionary, valid } = labels(column);
     const sizes = dictionary.map((text) => (from.unit === 'characters' ? [...text].length : (text.match(/\S+/g) ?? []).length));
     return numberColumn(name, rows.map((r) => (valid[r] === 1 ? sizes[codes[r]!]! : null)));
+  }
+  if (from.kind === 'score') {
+    const items = [...new Set([from.column, ...from.with])].map((item) => {
+      const source = findColumn(data, item);
+      const turn = from.reversed.includes(item);
+      if (from.levels) {
+        const { codes, dictionary, valid } = labels(source);
+        const place = dictionary.map((label) => ((at) => (at < 0 ? null : turn ? from.levels!.length - at : at + 1))(from.levels!.indexOf(label)));
+        return (row: number) => (valid[row] === 1 ? place[codes[row]!]! : null);
+      }
+      const { values, valid } = numeric(data, item);
+      return (row: number) => (valid[row] === 1 && Number.isFinite(values[row]) ? (turn ? from.low + from.high - values[row]! : values[row]!) : null);
+    });
+    // A score with an answer missing would not be comparable with the others, so it stays empty.
+    return numberColumn(name, rows.map((r) => {
+      const answers = items.map((item) => item(r));
+      if (answers.includes(null)) return null;
+      const sum = answers.reduce<number>((s, v) => s + v!, 0);
+      return from.method === 'sum' ? sum : sum / answers.length;
+    }));
   }
   const first = numeric(data, from.column);
   if (from.kind === 'ranges') {
@@ -162,6 +214,29 @@ export function applyOperation(data: Dataset, op: Operation): Dataset {
       const tests = op.filters.map((filter) => matcher(data, filter));
       return keepRows(data, (row) => tests.every((test) => test(row)));
     }
+    case 'drop-labelled-rows': {
+      const column = findColumn(data, op.column);
+      const wanted = new Set(op.labels);
+      const texts = new Map(Array.from(column.unreadable?.rows ?? [], (row, i) => [row, column.unreadable!.texts[i]!]));
+      return keepRows(data, (row) => ((text) => text === undefined || !wanted.has(text))(cellText(column, row) ?? texts.get(row)));
+    }
+    case 'order-labels': {
+      const column = labels(findColumn(data, op.column));
+      const levels = [...new Set(op.labels)];
+      const unknown = levels.find((label) => !column.dictionary.includes(label));
+      if (unknown !== undefined) throw invalid(`"${unknown}" does not occur in "${op.column}".`);
+      return replaceColumn(data, op.column, { ...column, kind: 'category', levels });
+    }
+    case 'split-choices': {
+      const column = labels(findColumn(data, op.column));
+      const answers = column.dictionary.map((text) => new Set(splitAnswers(text, op.separator)));
+      const added = [...new Set(op.options)].map((option) => {
+        const name = `${op.column}: ${option}`;
+        if (data.columns.some((c) => c.name === name)) throw invalid(`There is already a column called "${name}".`);
+        return booleanColumn(name, Array.from(column.codes, (code, row) => (column.valid[row] === 1 ? answers[code]!.has(option) : null)));
+      });
+      return createDataset([...data.columns, ...added], data.rowIds);
+    }
     case 'drop-duplicates': {
       const first = firstOccurrences(data);
       return keepRows(data, (row) => first[row] === row);
@@ -199,8 +274,12 @@ export function applyOperation(data: Dataset, op: Operation): Dataset {
       return replaceColumn(data, op.column, column);
     }
     case 'extract-number': {
-      const column = labels(findColumn(data, op.column));
-      return retype(data, column, { kind: 'number' }, (text) => unitNumber(text)?.number ?? text);
+      const column = findColumn(data, op.column);
+      if (!op.loose) return retype(data, labels(column), { kind: 'number', comma: op.comma }, (text) => unitNumber(text)?.number ?? text);
+      if (column.kind === 'date' || column.kind === 'boolean') throw invalid(`"${column.name}" holds ${column.kind === 'date' ? 'dates' : 'yes/no answers'}.`);
+      const read = (text: string) => ((v) => (v === null ? text : String(v)))(looseNumber(text, op.comma));
+      // Numbers that were read before are kept as they are. Only the other texts are read again.
+      return retype(data, column, { kind: 'number' }, column.kind === 'number' ? (text) => (parseNumber(text) === null ? read(text) : text) : read);
     }
     case 'trim-whitespace':
       return op.columns.reduce((next, name) => relabel(next, labels(findColumn(next, name)), (text) => text.trim().replace(/\s+/g, ' ')), data);
@@ -241,6 +320,25 @@ export function applyOperation(data: Dataset, op: Operation): Dataset {
   }
 }
 
+export const splitAnswers = (text: string, separator: string) => text.split(separator).map((part) => part.trim()).filter(Boolean);
+
+const amount = String.raw`\d+(?:[.,]\d+)*`;
+const range = new RegExp(String.raw`^[^\d]*?(${amount})[^\d]*?\s*(?:-|–|—|\bto\b|\bà\b|\band\b|\bet\b)\s*(${amount})[^\d]*$`, 'i');
+const lone = new RegExp(String.raw`^(?:[^\d]*?\s)?([+-]?${amount})[^\d]*$|^[^\d+-]*(${amount})[^\d]*$`);
+/** The number in a text such as "about 12 hours". Of a range such as "5-10", the middle. Null when the text holds none, or several. */
+export function looseNumber(text: string, comma: 'decimal' | 'thousands' = 'thousands'): number | null {
+  const whole = parseNumber(text, comma);
+  if (whole !== null) return whole;
+  const trimmed = text.trim();
+  const ends = range.exec(trimmed);
+  if (ends) {
+    const [low, high] = [parseNumber(ends[1]!, comma), parseNumber(ends[2]!, comma)];
+    return low === null || high === null || high < low ? null : (low + high) / 2;
+  }
+  const found = lone.exec(trimmed);
+  return found ? parseNumber((found[1] ?? found[2])!, comma) : null;
+}
+
 export function outlierFences(column: NumberColumn, multiplier: number): { low: number; high: number } | null {
   const sorted = finiteValues(column.values, column.valid).sort();
   const [q1, q3] = [quantile(sorted, 0.25), quantile(sorted, 0.75)];
@@ -274,7 +372,8 @@ function relabel(data: Dataset, column: DictionaryColumn, change: (text: string)
   });
   const valid = column.valid.map((v, i) => (v === 1 && remap[column.codes[i]!]! >= 0 ? 1 : 0));
   const codes = column.codes.map((code, i) => (valid[i] === 1 ? remap[code]! : 0));
-  return replaceColumn(data, column.name, { ...column, dictionary, codes, valid });
+  const levels = column.levels && [...new Set(column.levels.map(change))].filter((label) => label !== '');
+  return replaceColumn(data, column.name, { ...column, dictionary, codes, valid, ...(levels ? { levels } : {}) });
 }
 
 function retype(data: Dataset, column: Column, to: Extract<Operation, { type: 'convert-type' }>['to'], change = (text: string) => text): Dataset {

@@ -1,9 +1,10 @@
 import { Link } from '@tanstack/react-router';
 import { ArrowRight, CircleAlert, CircleCheck, Info, Presentation, FileText, TriangleAlert } from 'lucide-react';
 import type { Finding } from '@/core/finding';
+import { say } from '@/core/names';
 import { chartFor } from '@/engine/chartFor';
 import type { Exploration } from '@/engine/explore';
-import type { ColumnProfile } from '@/engine/profile';
+import { inLevels, type ColumnProfile } from '@/engine/profile';
 import type { Issue, QualityReport } from '@/engine/quality';
 import { suggestQuestions } from '@/engine/questions';
 import { usePart, useSession } from '@/session/session';
@@ -83,10 +84,10 @@ function Summary({ profiles, rows }: { profiles: ColumnProfile[]; rows: number }
         {plural(rows, 'row')} with {joined}.
       </h2>
       <p className="mt-4 max-w-2xl text-lg leading-relaxed text-muted">
-        {missing === 0 ? 'No cell is empty.' : `${percent(missing, cells)} of the cells are empty, most of them in ${worst.name}.`}
-        {dated?.dates && ` ${dated.name} runs from ${date(dated.dates.min)} to ${date(dated.dates.max)}.`}
-        {identifier && ` ${identifier.name} looks like an identifier.`}
-        {target && ` ${target.name} may be an outcome worth explaining or predicting.`}
+        {missing === 0 ? 'No cell is empty.' : `${percent(missing, cells)} of the cells are empty, most of them in ${say(worst.name)}.`}
+        {dated?.dates && ` ${say(dated.name)} runs from ${date(dated.dates.min)} to ${date(dated.dates.max)}.`}
+        {identifier && ` ${say(identifier.name)} looks like an identifier.`}
+        {target && ` ${say(target.name)} may be an outcome worth explaining or predicting.`}
       </p>
     </section>
   );
@@ -97,18 +98,32 @@ const severities: Record<Issue['severity'], string> = { high: 'High', medium: 'M
 
 function Attention({ quality, id }: { quality: QualityReport; id: string }) {
   const malformed = useSession((s) => s.open!.report.malformedCount);
+  const above = useSession((s) => s.open!.report.above);
+  const rows = useSession((s) => s.open!.overview.rows);
+  const few = rows < fewRows;
   const shown = quality.issues.slice(0, 3);
   return (
     <section aria-labelledby="attention" className="self-start rounded-lg border border-line bg-surface p-5">
       <h2 id="attention" className="text-lg font-semibold">
-        {quality.issues.length + malformed === 0 ? 'Nothing needs attention' : 'Check first'}
+        {quality.issues.length + malformed === 0 && !few ? 'Nothing needs attention' : 'Check first'}
       </h2>
-      {shown.length + malformed === 0 && (
+      {shown.length + malformed === 0 && !few && (
         <p className="mt-2 flex gap-2.5 text-sm">
           <CircleCheck size={18} aria-hidden className="shrink-0 text-good" /> The quality checks found no problems.
         </p>
       )}
       <ul className="mt-3 grid gap-3 text-sm">
+        {few && (
+          <li className="flex gap-2.5">
+            {icons.high}
+            <span>
+              <span className="sr-only">High: </span>
+              {rows < leastRows
+                ? `There ${rows === 1 ? 'is' : 'are'} only ${plural(rows, 'row')}. That is enough to list the values, but not to find patterns or run tests.`
+                : `There are only ${rows} rows. Averages can change a lot with one more row, and tests will miss all but large differences. Aim for 30 or more.`}
+            </span>
+          </li>
+        )}
         {malformed > 0 && (
           <li className="flex gap-2.5">
             {icons.medium}
@@ -117,6 +132,17 @@ function Attention({ quality, id }: { quality: QualityReport; id: string }) {
               {plural(malformed, 'row')} of the file {malformed === 1 ? 'has' : 'have'} too few or too many cells.{' '}
               <Link to="/project/$id/data" params={{ id }} className={link}>
                 See how {malformed === 1 ? 'it was' : 'they were'} read
+              </Link>
+            </span>
+          </li>
+        )}
+        {above && (
+          <li className="flex gap-2.5">
+            {icons.info}
+            <span>
+              {plural(above.length, 'title row')} above the table {above.length === 1 ? 'was' : 'were'} left out: “{above[0]!.slice(0, 80)}”.{' '}
+              <Link to="/project/$id/data" params={{ id }} className={link}>
+                Change this
               </Link>
             </span>
           </li>
@@ -141,36 +167,49 @@ function Attention({ quality, id }: { quality: QualityReport; id: string }) {
   );
 }
 
+/** Below the first number nothing is compared. Below the second, results are shaky. */
+const leastRows = 10;
+const fewRows = 30;
+
+/** The size of an effect in words, by the limits that are usual for its scale. The figure itself is under Explore. */
 function strength(f: Finding): string | null {
-  if (f.effect?.name === 'Epsilon squared') return `Accounts for about ${percent(Math.max(0, f.effect.value))} of the variation, by rank`;
-  // Correlations have agreed names for their size. Other effects are not on the same scale.
-  if (!f.effect || !/Spearman|Pearson/.test(f.effect.name)) return null;
+  if (!f.effect) return null;
+  const { name } = f.effect;
   const size = Math.abs(f.effect.value);
-  return size < 0.3 ? 'Weak' : size < 0.6 ? 'Moderate' : 'Strong';
+  const words = (small: number, large: number, of: string) => `${size < small ? 'Small' : size < large ? 'Medium' : 'Large'} ${of}`;
+  if (/Spearman|Pearson/.test(name)) return size < 0.3 ? 'Weak link' : size < 0.6 ? 'Moderate link' : 'Strong link';
+  if (name.startsWith("Cramér's V")) return size < 0.3 ? 'Weak link' : size < 0.5 ? 'Moderate link' : 'Strong link';
+  if (name === 'Epsilon squared') return words(0.06, 0.14, 'difference between groups');
+  if (/rank-biserial/i.test(name)) return words(0.3, 0.5, f.type === 'change' ? 'change' : 'difference between groups');
+  return null;
 }
 
 function StandsOut({ result, id }: { result: Exploration; id: string }) {
-  const { columns } = useSession((s) => s.open!.overview);
-  const findings = result.discoveries.slice(0, 4).map((key) => result.findings.find((f) => f.id === key)!);
+  const { columns, rows } = useSession((s) => s.open!.overview);
+  const found = result.discoveries.slice(0, 5).map((key) => result.findings.find((f) => f.id === key)!);
+  // Two charts, then the rest in words, so that the page stays short.
+  const [findings, further] = [found.slice(0, 2), found.slice(2)];
+  const left = result.skipped.filter((s) => s.reason.startsWith('Only the first')).length;
+  const summary = (f: Finding) => [strength(f), f.test ? 'tested, and unlikely to be chance alone' : 'not tested, a rule of thumb'].filter(Boolean).join(' · ');
   return (
     <section aria-labelledby="stands-out">
       <div className="flex flex-wrap items-baseline justify-between gap-3">
         <h2 id="stands-out" className="text-2xl font-semibold">
-          {findings.length ? 'What stands out' : 'Nothing stands out'}
+          {findings.length ? 'What stands out' : rows < leastRows ? 'Too few rows to compare' : 'Nothing stands out'}
         </h2>
-        {result.discoveries.length > findings.length && (
+        {result.discoveries.length > found.length && (
           <Link to="/project/$id/explore" params={{ id }} className={`${link} text-sm`}>
             All {result.discoveries.length} discoveries
           </Link>
         )}
       </div>
-      {findings.length === 0 && <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted">These columns show no clear pattern by the methods used. That is a result too.</p>}
+      {findings.length === 0 && <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted">{rows < leastRows ? `Columns are compared from ${leastRows} rows on. With fewer, almost any pattern could be chance.` : 'These columns show no clear pattern by the methods used. That is a result too.'}</p>}
       <ul className="mt-4 grid grid-cols-[minmax(0,1fr)] gap-5 xl:grid-cols-2">
         {findings.map((f) => (
           <li key={f.id} className="min-w-0 rounded-lg border border-line bg-surface p-5">
-            <h3 className="font-display text-lg leading-snug font-semibold first-letter:uppercase">{f.title}</h3>
+            <h3 className="font-display text-lg leading-snug font-semibold">{f.title}</h3>
             <p className="mt-1 text-sm text-muted">
-              {[strength(f), f.effect && `${f.effect.name} ${number(Number(f.effect.value.toPrecision(2)))}`, f.test ? 'tested, and unlikely to be chance alone' : 'not tested, a rule of thumb'].filter(Boolean).join(' · ')}
+              {summary(f)}
             </p>
             <div className="mt-4">
               <LiveChart spec={chartFor(f, columns)} height={260} compact />
@@ -178,13 +217,29 @@ function StandsOut({ result, id }: { result: Exploration; id: string }) {
           </li>
         ))}
       </ul>
+      {further.length > 0 && (
+        <ul className="mt-5 divide-y divide-line border-y border-line">
+          {further.map((f) => (
+            <li key={f.id} className="py-3">
+              <Link to="/project/$id/explore" params={{ id }} className="group flex items-center justify-between gap-4">
+                <span className="min-w-0">
+                  <span className="block font-medium">{f.title}</span>
+                  <span className="text-sm text-muted">{summary(f)}</span>
+                </span>
+                <ArrowRight size={18} aria-hidden className="shrink-0 text-muted transition-transform duration-200 group-hover:translate-x-1 group-hover:text-ink" />
+              </Link>
+            </li>
+          ))}
+        </ul>
+      )}
+      {left > 0 && <p className="mt-3 text-sm">Only the first {plural(limitsNow().maxColumns, 'usable column')} were compared; {left} more were not. The limit is in the settings.</p>}
       {findings.length > 0 && <p className="mt-3 text-sm text-muted">A relationship between two columns does not show that one causes the other.</p>}
     </section>
   );
 }
 
 function Questions({ result, profiles, id }: { result: Exploration; profiles: ColumnProfile[]; id: string }) {
-  const questions = suggestQuestions(result, profiles, 5);
+  const questions = suggestQuestions(result, profiles, 4);
   if (!questions.length) return null;
   return (
     <section aria-labelledby="questions">
@@ -208,7 +263,7 @@ function Questions({ result, profiles, id }: { result: Exploration; profiles: Co
   );
 }
 
-const columnsShown = 12;
+const columnsShown = 8;
 function Columns({ profiles, id }: { profiles: ColumnProfile[]; id: string }) {
   return (
     <section aria-labelledby="columns">
@@ -222,7 +277,7 @@ function Columns({ profiles, id }: { profiles: ColumnProfile[]; id: string }) {
       </div>
       <ul className="mt-4 grid grid-cols-2 gap-x-6 gap-y-6 md:grid-cols-3 xl:grid-cols-4">
         {profiles.slice(0, columnsShown).map((p) => {
-          const counts = p.histogram?.counts ?? p.top?.slice(0, 12).map((t) => t.count) ?? [];
+          const counts = p.histogram?.counts ?? inLevels(p).slice(0, 12).map((t) => t.count);
           return (
             <li key={p.name} className="min-w-0 border-t border-line pt-3">
               <h3 className="truncate text-sm font-medium" title={p.name}>
@@ -236,7 +291,7 @@ function Columns({ profiles, id }: { profiles: ColumnProfile[]; id: string }) {
                 <p className="mt-2 h-10 truncate text-sm text-muted">{p.top?.[0]?.value ?? 'No values'}</p>
               )}
               <p className="mt-1.5 truncate text-xs text-muted">
-                {p.numeric?.count ? `${number(p.numeric.min)} to ${number(p.numeric.max)}` : p.dates ? `${date(p.dates.min)} to ${date(p.dates.max)}` : p.kind === 'text' ? plural(p.distinct, 'different text') : p.top?.slice(0, 3).map((t) => t.value).join(', ')}
+                {p.numeric?.count ? `${number(p.numeric.min)} to ${number(p.numeric.max)}` : p.dates ? `${date(p.dates.min)} to ${date(p.dates.max)}` : p.kind === 'text' ? plural(p.distinct, 'different text') : inLevels(p).slice(0, 3).map((t) => t.value).join(', ')}
                 {p.missing > 0 && ` · ${percent(p.missing, p.rows)} empty`}
               </p>
             </li>
