@@ -1,0 +1,10 @@
+{
+  // How Cloudflare serves the site: files only, no code runs on the server.
+  "name": "datadetective",
+  "compatibility_date": "2026-12-27",
+  "assets": {
+    "directory": "./dist",
+    // Addresses such as /learn are pages inside the app, so they all open index.html.
+    "not_found_handling": "single-page-application"
+  }
+}

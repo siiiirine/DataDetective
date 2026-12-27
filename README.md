@@ -54,7 +54,9 @@ npm run dev
 
 ## Put it online
 
-`npm run build` creates a static site in `dist/`. Any static host works. The host must send the headers in `public/_headers`; Cloudflare Pages and Netlify read that file themselves. GitHub Pages cannot send custom headers, so the security policy would be missing there. Run `setup:python` before building.
+`npm run build` downloads the Python runtime if it is missing and creates a static site in `dist/`. On Cloudflare, connect the repository and use `npm run build` as the build command; `wrangler.jsonc` holds the rest.
+
+Any other static host works if it sends the headers in `public/_headers` and answers unknown addresses with `index.html`. To test a published site, run `SITE_URL=https://your-address npm run test:e2e`. GitHub Pages cannot send custom headers, so the security policy would be missing there.
 
 ## Checks
 
