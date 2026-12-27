@@ -92,7 +92,7 @@ function Trainer({ config, onChange, profiles, exploration }: { config: ModelCon
               Train {plural(config.models.length, 'model')}
             </Button>
           )}
-          {!running && <p className="text-sm text-muted">The first run takes about 20 seconds longer, while Python starts.</p>}
+          {!running && <p className="text-sm text-muted">The first run downloads about 35 MB of Python tools and keeps them in this browser. Later visits start faster.</p>}
         </div>
         {running && (
           <div className="mt-4 max-w-md">
@@ -101,7 +101,7 @@ function Trainer({ config, onChange, profiles, exploration }: { config: ModelCon
         )}
         {state.status === 'error' && (
           <div className="mt-4">
-            <ErrorNotice error={state.error} />
+            <ErrorNotice error={state.error} onRetry={() => void run()} />
           </div>
         )}
       </Panel>
@@ -220,7 +220,7 @@ function FinalTest({ run, chosen, ask, onDone }: { run: Experiment; chosen: Mode
           )}
           {state.status === 'error' && (
             <div className="mt-3">
-              <ErrorNotice error={state.error} />
+              <ErrorNotice error={state.error} onRetry={() => void start()} />
             </div>
           )}
         </>

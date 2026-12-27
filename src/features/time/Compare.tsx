@@ -41,7 +41,7 @@ export function Compare({ series, season }: { series: Series; season: number }) 
       </div>
       {overlap && <p className="border-l-2 border-warn pl-3 text-sm">The stretches overlap, so the interval is not reliable.</p>}
       {uneven && <p className="max-w-3xl border-l-2 border-warn pl-3 text-sm leading-relaxed">At least one stretch does not cover whole seasons of {season} {steps[series.step].many}, so part of the difference may be the season.</p>}
-      {query.error && <ErrorNotice error={query.error} />}
+      {query.error && <ErrorNotice error={query.error} onRetry={query.retry} />}
       {!d && !query.error && <ProgressNotice progress={query.progress ?? { label: 'Comparing', fraction: null }} />}
       {d && !query.error && (
         <div aria-busy={query.stale} className={query.stale ? 'opacity-60' : ''}>

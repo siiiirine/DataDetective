@@ -5,9 +5,10 @@ export function ProgressNotice({ progress }: { progress: Progress | null }) {
   const percent = progress?.fraction == null ? null : Math.round(progress.fraction * 100);
   return (
     <div className="text-sm">
-      <p role="status" className="text-muted">
-        {label}
-      </p>
+      <div className="flex flex-wrap justify-between gap-x-4 text-muted">
+        <p role="status">{label}</p>
+        {progress?.detail && <p className="tabular-nums">{progress.detail}</p>}
+      </div>
       <div
         role="progressbar"
         aria-label="Progress"

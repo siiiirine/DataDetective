@@ -71,7 +71,7 @@ export function ForecastView({ series, season }: { series: Series; season: numbe
           Compare methods and forecast
         </Button>
       )}
-      {state.status === 'error' && <ErrorNotice error={state.error} />}
+      {state.status === 'error' && <ErrorNotice error={state.error} onRetry={() => void run()} />}
       {state.status === 'success' && <Outcome key={JSON.stringify([state.value.horizon, state.value.level, state.value.log])} series={series} season={season} result={state.value} version={version} />}
     </section>
   );

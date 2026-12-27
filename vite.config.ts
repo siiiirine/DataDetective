@@ -7,8 +7,10 @@ import { defineConfig } from 'vitest/config';
 /** The preview server sends the deployed headers, so browser tests exercise the real security policy. */
 function deployedHeaders(): Record<string, string> {
   const file = readFileSync(new URL('./public/_headers', import.meta.url), 'utf8');
+  // Only the rules for every page. The others are about storing files.
+  const everywhere = /^\/\*\r?\n((?:[ \t]+\S.*\r?\n?)*)/m.exec(file)?.[1] ?? '';
   return Object.fromEntries(
-    file
+    everywhere
       .split(/\r?\n/)
       .filter((line) => /^\s+\S/.test(line))
       .map((line) => {

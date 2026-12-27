@@ -103,7 +103,7 @@ export function WhatIf({ id, ask, model, parameters, config, labels, inputs, foc
           <InputField key={`${at}:${input.name}`} input={input} value={current.values[i] ?? null} onChange={(v) => set(i, v)} />
         ))}
       </div>
-      {result.error && <ErrorNotice error={result.error} />}
+      {result.error && <ErrorNotice error={result.error} onRetry={result.retry} />}
       {!predictions && !result.error && <ProgressNotice progress={result.progress ?? { label: 'Predicting', fraction: null }} />}
       {predictions && prediction && (
         <div aria-busy={result.stale} className={result.stale ? 'opacity-60' : ''}>

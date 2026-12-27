@@ -1,5 +1,5 @@
 /** Every failure maps to one of these, and each has a matching interface state. */
-export type ErrorCode = 'invalid-input' | 'unsupported' | 'cancelled' | 'resource-limit' | 'internal';
+export type ErrorCode = 'invalid-input' | 'unsupported' | 'cancelled' | 'resource-limit' | 'connection' | 'internal';
 
 export class AppError extends Error {
   readonly code: ErrorCode;

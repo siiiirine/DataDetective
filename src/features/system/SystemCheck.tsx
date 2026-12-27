@@ -88,7 +88,7 @@ export function SystemCheck() {
         </CheckPanel>
         <CheckPanel
           title="Machine learning engine"
-          description="Loads Python and scikit-learn, then trains two small models with known behaviour. The first run downloads about 27 MB from this site."
+          description="Loads Python and scikit-learn, then trains two small models with known behaviour. The first run downloads about 35 MB from this site."
           job={python}
         >
           {(r) => (

@@ -7,6 +7,8 @@ export interface Progress {
   /** 0 to 1, or null when the total is unknown. */
   fraction: number | null;
   label: string;
+  /** Figures that change often, shown but not read aloud each time. */
+  detail?: string;
 }
 
 type Incoming = { type: 'request'; id: number; method: string; input: unknown } | { type: 'cancel'; id: number };
@@ -145,10 +147,12 @@ export class WorkerClient<C extends Contract> {
       const message = event.data as Outgoing;
       if (message.type === 'progress') this.pending.get(message.id)?.onProgress?.(message.progress);
       else if (message.type === 'result') this.settle(message.id)?.resolve(message.output);
+      // A script that failed to load stays failed in its worker, so trying again needs a new one.
+      else if (message.code === 'connection' && this.cancelMode === 'terminate') this.stop(new AppError(message.code, message.message));
       else this.settle(message.id)?.reject(new AppError(message.code, message.message));
     });
     worker.addEventListener('error', (event: ErrorEvent) => {
-      if (this.worker === worker) this.stop(new AppError('internal', event.message || 'The worker failed to start.'));
+      if (this.worker === worker) this.stop(event.message ? new AppError('internal', event.message) : new AppError('connection', 'A part of the app could not be loaded.'));
     });
     return worker;
   }

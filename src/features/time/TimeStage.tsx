@@ -104,12 +104,12 @@ function Follow({ profiles }: { profiles: ColumnProfile[] }) {
         )}
         {part && <p className="mt-3 max-w-3xl border-l-2 border-warn pl-3 text-sm">Some rows are held back for checking and left out here, so totals and counts are too low.</p>}
       </Panel>
-      {query.error && <ErrorNotice error={query.error} />}
+      {query.error && <ErrorNotice error={query.error} onRetry={query.retry} />}
       {query.loading && <ProgressNotice progress={query.progress ?? { label: 'Gathering the periods', fraction: null }} />}
       {usable && (
         <>
           <ViewSwitch views={views} view={view} onChange={setView} />
-          {description.error && <ErrorNotice error={description.error} />}
+          {description.error && <ErrorNotice error={description.error} onRetry={description.retry} />}
           {description.loading && <ProgressNotice progress={description.progress ?? { label: 'Taking the series apart', fraction: null }} />}
           {!description.loading && !description.error && description.data && (
             <>

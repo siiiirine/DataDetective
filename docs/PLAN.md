@@ -1,11 +1,13 @@
-# DataDetective: product and engineering plan
+# DataDetective: original plan and measurements
 
-Status: approved 2026-12-25. All phases (0 to 8) are complete as version 1.0.0. Two things remain that need people: putting it online, which needs a hosting account, and trying it with users outside the project. Sections 1 to 6 and 8 to 12 record the plan as approved; results and changes are noted under each phase.
+This is the plan the first version was built from, kept as a record. For the current state, read [ARCHITECTURE.md](ARCHITECTURE.md), [METHODS.md](METHODS.md) and [ROADMAP.md](ROADMAP.md).
+
+Status: approved 2026-12-25. All phases (0 to 8) are complete as version 1.0.0. Sections 1 to 6 and 8 to 12 record the plan as approved; results and changes are noted under each phase.
 Dependency facts were checked against the npm registry and jsDelivr on 2026-12-25. Anything marked **(target)** or **(to confirm)** has not been measured.
 
 ## 0. Repository analysis
 
-`E:\datadetective` was empty: no code, no git history, nothing to preserve or migrate.
+The project started from nothing: no code and no history to preserve or migrate.
 
 | Local tool | Found | Consequence |
 |---|---|---|

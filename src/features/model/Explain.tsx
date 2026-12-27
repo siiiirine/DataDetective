@@ -47,7 +47,7 @@ export function Explain({ id, ask, model, parameters, config, labels, inputs, fo
     return current && column ? dependenceChart(current, column, outcome, Math.min(300, trainRows)) : null;
   }, [current, inputs, outcome, trainRows]);
 
-  if (query.error) return <ErrorNotice error={query.error} />;
+  if (query.error) return <ErrorNotice error={query.error} onRetry={query.retry} />;
   if (!data) return <ProgressNotice progress={query.progress ?? { label: 'Explaining the model', fraction: null }} />;
   const { errors, inside } = data;
   const regression = config.task === 'regression';

@@ -1,5 +1,5 @@
 import { createRootRoute, createRoute, createRouter, lazyRouteComponent, Link, Navigate } from '@tanstack/react-router';
-import { toAppError } from '@/core/errors';
+import { AppError, toAppError } from '@/core/errors';
 import { Home } from '@/features/projects/Home';
 import { useSession } from '@/session/session';
 import { pagesFade } from '@/ui/motion';
@@ -9,7 +9,7 @@ import { Shell } from './Shell';
 
 const root = createRootRoute({
   component: Shell,
-  errorComponent: ({ error }) => <ErrorNotice error={toAppError(error)} />,
+  errorComponent: PageProblem,
   notFoundComponent: () => (
     <>
       <h1 className="text-2xl font-semibold">Page not found</h1>
@@ -121,12 +121,19 @@ const routes = [
   project.addChildren(stages),
 ] as const;
 
+/** A page that could not be loaded, usually because the connection was lost. */
+function PageProblem({ error }: { error: unknown }) {
+  const unloaded = /dynamically imported module|importing a module script/i.test(String(error));
+  return <ErrorNotice error={unloaded ? new AppError('connection', 'This page could not be loaded.') : toAppError(error)} onRetry={() => location.reload()} />;
+}
+
 export const router = createRouter({
   routeTree: root.addChildren(routes),
   basepath: import.meta.env.BASE_URL,
   // People who asked for less movement get plain page changes.
   defaultViewTransition: pagesFade(),
   defaultPreload: 'intent',
+  defaultErrorComponent: PageProblem,
 });
 
 declare module '@tanstack/react-router' {

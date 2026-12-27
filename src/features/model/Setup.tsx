@@ -229,7 +229,7 @@ export function Setup({ config, onChange, profiles, exploration, ask }: { config
         </Button>
         <div className="mt-3">
           {preview.state.status === 'running' && <ProgressNotice progress={preview.state.progress} />}
-          {preview.state.status === 'error' && <ErrorNotice error={preview.state.error} />}
+          {preview.state.status === 'error' && <ErrorNotice error={preview.state.error} onRetry={() => void preview.run()} />}
           {preview.state.status === 'success' && (
             <>
               <p className="mb-2 text-sm">

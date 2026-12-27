@@ -147,7 +147,7 @@ export function Groups({ profiles }: { profiles: ColumnProfile[] }) {
         )}
         {state.status === 'error' && (
           <div className="mt-4">
-            <ErrorNotice error={state.error} />
+            <ErrorNotice error={state.error} onRetry={() => void run()} />
           </div>
         )}
       </Panel>

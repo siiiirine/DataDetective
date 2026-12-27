@@ -179,7 +179,7 @@ export function Home() {
 }
 
 const kinds = [
-  { Icon: Table2, name: 'Tables', files: 'CSV, Excel, JSON, Parquet', text: 'Clean, explore, test ideas, model and forecast.' },
+  { Icon: Table2, name: 'Tables', files: 'CSV, Excel, JSON, Parquet, SPSS', text: 'Clean, explore, test ideas, model and forecast.' },
   { Icon: Images, name: 'Images', files: 'PNG, JPEG, WebP, NumPy, zip or folder', text: 'Find copies across splits, doubtful labels and damaged files.' },
   { Icon: AudioLines, name: 'Signals', files: 'WAV, NumPy, CSV per signal', text: 'Check gaps, dead channels, lengths, and what to normalise by.' },
   { Icon: Text, name: 'Texts', files: 'Text files, or a column of a table', text: 'Compare lengths and labels, and find repeated entries.' },

@@ -1,7 +1,7 @@
 // Self-hosts the Python runtime in public/pyodide so the app never contacts a CDN.
 // Every package is verified against the SHA-256 in Pyodide's own lock file.
 import { createHash } from 'node:crypto';
-import { copyFile, mkdir, readFile, writeFile } from 'node:fs/promises';
+import { copyFile, mkdir, readFile, stat, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 
@@ -55,3 +55,16 @@ for (const name of needed) {
   await writeFile(destination, bytes);
   console.log(`fetched  ${file} ${(bytes.length / 1e6).toFixed(1)} MB`);
 }
+
+// Tells the app what to download, and how large it is, so that it can show progress.
+const closure = (name, seen = new Set()) => {
+  if (!seen.has(name)) {
+    seen.add(name);
+    lock.packages[name].depends.forEach((other) => closure(other, seen));
+  }
+  return seen;
+};
+const packages = Object.fromEntries(wanted.map((name) => [name, [...closure(name)].map((other) => lock.packages[other].file_name)]));
+const files = {};
+for (const file of [...core, ...new Set(Object.values(packages).flat())]) files[file] = (await stat(path.join(target, file))).size;
+await writeFile(path.join(target, 'manifest.json'), JSON.stringify({ version, files, core, packages }));
